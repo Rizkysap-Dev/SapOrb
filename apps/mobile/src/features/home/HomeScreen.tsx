@@ -19,6 +19,7 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { Card, Label, Screen, tap } from "../../ui/components";
 import { IconButton, LegendDot, ProgressBar } from "../../ui/controls";
 import { Money, useMoney } from "../../ui/Money";
+import { BackupReminder } from "../backup/BackupReminder";
 import { EntryRow } from "../finance/EntryRow";
 import { useFinanceData } from "../finance/hooks";
 
@@ -59,6 +60,7 @@ export function HomeScreen() {
           />
         )}
       </View>
+      <BackupReminder />
       {finance ? (
         <FinanceHome />
       ) : (
@@ -85,7 +87,9 @@ function FinanceHome() {
   const budget = overview?.activeBudget;
 
   const palette = [colors.accentLime, colors.accentIndigo, colors.accentMint, colors.accentCoral];
-  const positive = data.wallets.filter((wallet) => wallet.balance > 0).sort((a, b) => b.balance - a.balance);
+  const positive = data.accounts
+    .filter((account) => !account.archived && account.balance > 0)
+    .sort((a, b) => b.balance - a.balance);
   const total = positive.reduce((sum, wallet) => sum + wallet.balance, 0);
   const segments = positive.slice(0, 3).map((wallet, i) => ({
     key: wallet.id,

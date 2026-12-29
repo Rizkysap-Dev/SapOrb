@@ -1,0 +1,68 @@
+import type { BackupData } from "@saporb/contracts";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import type { WriteContext } from "../actions/registry";
+import {
+  accounts,
+  actionLog,
+  budgets,
+  categories,
+  categoryLimits,
+  changeLog,
+  ledgerEntries,
+  legacyImports,
+  profiles,
+} from "../db/schema";
+
+// Keeps each statement well below SQLite's bound parameter limit.
+const CHUNK = 50;
+
+async function insertAll<T extends SQLiteTable>(ctx: WriteContext, table: T, rows: T["$inferInsert"][]) {
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    await ctx.tx.insert(table).values(rows.slice(i, i + CHUNK));
+  }
+}
+
+async function trackAll(ctx: WriteContext, entity: string, rows: readonly { id: string }[]) {
+  const changedAt = ctx.now();
+  await insertAll(
+    ctx,
+    changeLog,
+    rows.map((row) => ({ entity, entityId: row.id, changedAt })),
+  );
+}
+
+type FinanceData = Omit<BackupData, "profile">;
+
+/** Replaces all finance records. */
+export async function replaceFinance(ctx: WriteContext, data: FinanceData): Promise<void> {
+  await ctx.tx.delete(legacyImports);
+  await ctx.tx.delete(categoryLimits);
+  await ctx.tx.delete(ledgerEntries);
+  await ctx.tx.delete(budgets);
+  await ctx.tx.delete(categories);
+  await ctx.tx.delete(accounts);
+
+  await insertAll(ctx, accounts, data.accounts);
+  await insertAll(ctx, categories, data.categories);
+  await insertAll(ctx, ledgerEntries, data.ledgerEntries);
+  await insertAll(ctx, budgets, data.budgets);
+  await insertAll(ctx, categoryLimits, data.categoryLimits);
+  await insertAll(ctx, legacyImports, data.legacyImports);
+
+  await trackAll(ctx, "account", data.accounts);
+  await trackAll(ctx, "category", data.categories);
+  await trackAll(ctx, "ledger_entry", data.ledgerEntries);
+  await trackAll(ctx, "budget", data.budgets);
+  await trackAll(ctx, "category_limit", data.categoryLimits);
+  await trackAll(ctx, "legacy_import", data.legacyImports);
+}
+
+/** Replaces every user record with the contents of a backup. */
+export async function replaceAll(ctx: WriteContext, data: BackupData): Promise<void> {
+  await ctx.tx.delete(changeLog);
+  await ctx.tx.delete(actionLog);
+  await ctx.tx.delete(profiles);
+  await ctx.tx.insert(profiles).values(data.profile);
+  await ctx.track("profile", data.profile.id);
+  await replaceFinance(ctx, data);
+}

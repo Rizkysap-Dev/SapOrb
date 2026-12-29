@@ -28,7 +28,7 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
   return value;
 }
 
-function wallClock(timestamp: number, timeZone: string) {
+export function wallClock(timestamp: number, timeZone: string) {
   const parts: Record<string, number> = {};
   for (const part of formatter(timeZone).formatToParts(timestamp)) {
     if (part.type !== "literal") parts[part.type] = Number(part.value);

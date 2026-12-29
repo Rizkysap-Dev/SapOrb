@@ -116,6 +116,7 @@ function SummaryTab({ data }: { data: FinanceData }) {
   const palette = [colors.accentIndigo, colors.accentMint, colors.accentLime, colors.accentCoral];
   const cardWidth = Math.max(112, (width - 56) / 3);
   const runway = overview?.forecast.runwayDays;
+  const otherAccounts = data.accounts.filter((account) => account.kind !== "wallet" && !account.archived);
 
   return (
     <>
@@ -234,6 +235,27 @@ function SummaryTab({ data }: { data: FinanceData }) {
 
       {chart && <SpendingChart buckets={chart} period={period} />}
       {overview && <ForecastCard forecast={overview.forecast} />}
+
+      {otherAccounts.length > 0 && (
+        <Card>
+          <Label weight="700">{t("finance.otherAccounts")}</Label>
+          {otherAccounts.map((account) => (
+            <View key={account.id} style={styles.between}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Label weight="600" numberOfLines={1}>
+                  {account.name}
+                </Label>
+                <Label tone="secondary" size={11}>
+                  {t(`accountKinds.${account.kind}`)}
+                </Label>
+              </View>
+              <Label weight="600" style={{ fontVariant: ["tabular-nums"] }}>
+                {money.masked(account.balance)}
+              </Label>
+            </View>
+          ))}
+        </Card>
+      )}
 
       <Pressable accessibilityRole="button" onPress={() => router.push("/categories")}>
         <Card style={styles.link}>

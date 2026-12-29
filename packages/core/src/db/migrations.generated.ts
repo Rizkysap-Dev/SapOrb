@@ -24,4 +24,10 @@ export const migrations: { tag: string; statements: string[] }[] = [
       "CREATE TABLE `device_settings` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text NOT NULL\n);",
     ],
   },
+  {
+    tag: "0002_legacy_imports",
+    statements: [
+      "CREATE TABLE `legacy_imports` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`source` text NOT NULL,\n\t`section` text NOT NULL,\n\t`account_id` text,\n\t`payload` text NOT NULL,\n\tFOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action\n);",
+    ],
+  },
 ];
