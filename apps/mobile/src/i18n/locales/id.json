@@ -110,7 +110,8 @@
     "tabs": {
       "summary": "Ringkasan",
       "cashflow": "Arus kas",
-      "budgets": "Anggaran"
+      "budgets": "Anggaran",
+      "assets": "Aset"
     },
     "chart": {
       "week": "10 hari terakhir",
@@ -508,7 +509,7 @@
     "confirmPrototype": "Data keuangan Anda saat ini akan diganti, dan item Growth akan ditambahkan.",
     "replace": "Ganti",
     "currencyMismatch": "Data ini dalam rupiah, jadi mata uang Anda akan berubah dari {{currency}} ke IDR.",
-    "preserved": "{{count}} item lain, seperti tagihan, akan disimpan untuk pembaruan berikutnya.",
+    "preserved": "{{count}} item lain akan disimpan untuk pembaruan berikutnya.",
     "importedTitle": "Impor selesai",
     "skipped": "{{count}} data kosong atau tidak dikenali dilewati.",
     "csvExport": "Ekspor transaksi (CSV)",
@@ -678,7 +679,27 @@
       "delete_mission_step": "Hapus langkah misi",
       "create_note": "Buat catatan",
       "update_note": "Perbarui catatan",
-      "delete_note": "Hapus catatan"
+      "delete_note": "Hapus catatan",
+      "setup_vaults": "Aktifkan brankas",
+      "create_vault": "Buat brankas",
+      "set_vault_sweep": "Ubah pemindahan brankas",
+      "create_goal": "Buat target tabungan",
+      "update_asset": "Perbarui akun",
+      "archive_asset": "Arsipkan akun",
+      "deposit_savings": "Setor tabungan",
+      "withdraw_savings": "Tarik tabungan",
+      "create_investment": "Tambah investasi",
+      "buy_investment": "Beli investasi",
+      "sell_investment": "Jual investasi",
+      "update_investment_value": "Perbarui nilai investasi",
+      "create_debt": "Catat utang",
+      "repay_debt": "Catat pembayaran utang",
+      "write_off_debt": "Hapus sisa utang",
+      "create_bill": "Buat tagihan",
+      "update_bill": "Perbarui tagihan",
+      "delete_bill": "Hapus tagihan",
+      "pay_bill": "Bayar tagihan",
+      "skip_bill": "Lewati tagihan"
     }
   },
   "plans": {
@@ -850,5 +871,173 @@
     "title": "Cari",
     "placeholder": "Cari transaksi, catatan, agenda…",
     "empty": "Tidak ada hasil"
+  },
+  "assets": {
+    "modes": {
+      "savings": "Brankas",
+      "portfolio": "Portofolio"
+    },
+    "totalSavings": "Total tabungan",
+    "vaults": "Brankas",
+    "cascadeTitle": "Aktifkan brankas berjenjang",
+    "cascadeBody": "Tabungan berpindah dari brankas bulanan ke tahunan, lalu ke brankas abadi. Anda bisa mengubah atau mematikannya.",
+    "setupVaults": "Buat brankas",
+    "goals": "Target tabungan",
+    "goal": "Target",
+    "noGoals": "Mulai menabung untuk sesuatu",
+    "noGoalsBody": "Tentukan target dan pantau perkembangannya.",
+    "newGoal": "Target baru",
+    "sweepSummary": {
+      "monthly": "Pindah ke {{name}} setiap bulan",
+      "yearly": "Pindah ke {{name}} setiap tahun"
+    },
+    "permanentBody": "Tabungan jangka panjang",
+    "noSweep": "Tanpa pemindahan otomatis",
+    "deposit": "Setor",
+    "withdraw": "Tarik",
+    "progress": "Progres",
+    "targetOf": "Target {{amount}}",
+    "portfolioValue": "Nilai investasi",
+    "noAllocation": "Belum ada investasi",
+    "assetsLabel": "aset",
+    "addInvestment": "Tambah investasi",
+    "investmentType": "Jenis",
+    "investmentTypes": {
+      "stocks": "Saham",
+      "funds": "Reksa dana",
+      "crypto": "Kripto",
+      "gold": "Emas",
+      "deposit": "Deposito",
+      "other": "Lainnya"
+    },
+    "basisOf": "Modal {{amount}}",
+    "sell": "Jual",
+    "buy": "Tambah",
+    "updateValue": "Perbarui nilai",
+    "currentValue": "Nilai saat ini",
+    "valueHistory": "Riwayat nilai",
+    "history": "Riwayat",
+    "archive": "Arsipkan",
+    "archiveBlocked": "Pindahkan atau kosongkan saldonya terlebih dahulu.",
+    "sweep": "Pemindahan otomatis",
+    "sweepBody": "Pindahkan seluruh saldo brankas ini ke brankas lain secara berkala.",
+    "sweepOff": "Mati",
+    "sweepInto": "Pindahkan ke",
+    "sweepLoop": "Pilihan itu membuat putaran antarbrankas.",
+    "edit": "Edit",
+    "new": {
+      "vault": "Brankas baru",
+      "goal": "Target tabungan baru",
+      "investment": "Investasi baru",
+      "debt": "Utang baru"
+    },
+    "placeholders": {
+      "vault": "Nama brankas",
+      "goal": "mis. Laptop baru",
+      "investment": "mis. Reksa dana indeks",
+      "debt": "Orang atau lembaga"
+    },
+    "target": "Jumlah target",
+    "alreadySaved": "Sudah terkumpul (opsional)",
+    "fromWallet": "Dari dompet",
+    "intoWallet": "Ke dompet",
+    "noWallet": "Tanpa dompet",
+    "noWalletBody": "Gunakan untuk yang sudah ada sebelumnya. Saldo dompet tidak berubah.",
+    "noDate": "Tanpa tanggal",
+    "clearDate": "Hapus tanggal",
+    "moves": {
+      "deposit": "Setor",
+      "withdraw": "Tarik",
+      "buy": "Tambah investasi",
+      "sell": "Jual",
+      "repay": "Catat pembayaran",
+      "value": "Perbarui nilai"
+    },
+    "all": "Semua",
+    "tooMuch": "Maksimal {{amount}}.",
+    "permanentWarning": "Tarik dari tabungan jangka panjang?",
+    "permanentWarningBody": "Brankas ini ditujukan untuk jangka panjang."
+  },
+  "debts": {
+    "title": "Utang & piutang",
+    "summary": "Piutang {{lent}} • Utang {{borrowed}}",
+    "types": {
+      "lent": "Saya pinjamkan",
+      "borrowed": "Saya pinjam"
+    },
+    "totals": {
+      "lent": "Piutang",
+      "borrowed": "Utang"
+    },
+    "empty": "Tidak ada utang atau piutang",
+    "emptyBody": "Catat uang yang Anda pinjamkan atau pinjam.",
+    "settled": "Lunas",
+    "settledOne": "Lunas",
+    "repay": "Pembayaran",
+    "writeOff": "Hapus sisa",
+    "writeOffBody": "Tutup sisa {{amount}} tanpa memindahkan uang?",
+    "paidOf": "{{paid}} dari {{total}} dibayar",
+    "dueDate": "Jatuh tempo",
+    "dueOn": "Jatuh tempo {{date}}"
+  },
+  "bills": {
+    "title": "Tagihan rutin",
+    "new": "Tagihan baru",
+    "edit": "Edit tagihan",
+    "placeholder": "mis. Internet",
+    "empty": "Belum ada tagihan rutin",
+    "emptyBody": "Tambahkan sewa, listrik, atau langganan.",
+    "monthlyTotal": "Rata-rata per bulan",
+    "dueSoon": "{{amount}} jatuh tempo dalam 7 hari ke depan",
+    "frequencies": {
+      "weekly": "Mingguan",
+      "monthly": "Bulanan",
+      "yearly": "Tahunan"
+    },
+    "repeats": "Berulang",
+    "nextDue": "Jatuh tempo berikutnya",
+    "overdue_one": "Terlambat {{count}} hari",
+    "overdue_other": "Terlambat {{count}} hari",
+    "dueIn_one": "{{count}} hari lagi",
+    "dueIn_other": "{{count}} hari lagi",
+    "paused": "Dijeda",
+    "auto": "Otomatis",
+    "pay": "Bayar",
+    "skip": "Lewati",
+    "payTitle": "Bayar {{name}}?",
+    "payBody": "Catat pengeluaran sebesar {{amount}}.",
+    "payNow": "Bayar untuk {{date}}",
+    "autoPay": "Catat otomatis",
+    "autoPayBody": "Catat pengeluaran saat jatuh tempo.",
+    "remind": "Ingatkan saya",
+    "remindBody": "Beri notifikasi saat jatuh tempo.",
+    "active": "Aktif",
+    "payments": "Pembayaran",
+    "reminders": "Pengingat",
+    "reminderTitle": "{{name}} jatuh tempo hari ini",
+    "reminderBody": "Tagihan sebesar {{amount}}.",
+    "daily": "Evaluasi harian",
+    "dailyDetail": "Pengingat untuk mencatat hari Anda.",
+    "dailyTitle": "Waktunya evaluasi harian",
+    "dailyBody": "Catat pengeluaran hari ini dan centang yang sudah selesai.",
+    "permissionDenied": "Izinkan notifikasi untuk SapOrb di pengaturan perangkat.",
+    "included": "Termasuk {{amount}} tagihan mendatang."
+  },
+  "wealth": {
+    "title": "Rincian kekayaan",
+    "groups": {
+      "cash": "Kas",
+      "savings": "Tabungan",
+      "investments": "Investasi",
+      "lent": "Piutang",
+      "borrowed": "Utang",
+      "credit": "Kartu kredit"
+    },
+    "short": {
+      "cash": "Kas",
+      "savings": "Tabungan",
+      "investments": "Investasi",
+      "lent": "Piutang"
+    }
   }
 }

@@ -40,6 +40,7 @@ const ID_KEYS = [
   "subjectId",
   "missionId",
   "agendaItemId",
+  "walletId",
 ];
 
 /** IDs referenced by an activity's input. */
@@ -63,7 +64,7 @@ export function describeActivity(
   for (const key of ["name", "title", "merchant", "date"]) {
     if (typeof input[key] === "string" && input[key]) parts.push(input[key] as string);
   }
-  for (const key of ["amount", "monthlyLimit", "openingBalance", "balance"]) {
+  for (const key of ["amount", "monthlyLimit", "openingBalance", "balance", "targetAmount", "value"]) {
     if (typeof input[key] === "number" && input[key] !== 0) parts.push(money(input[key] as number));
   }
   for (const key of ID_KEYS) {

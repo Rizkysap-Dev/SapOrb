@@ -139,6 +139,11 @@ export function ForecastCard({ forecast }: { forecast: Forecast }) {
           </Label>
         </View>
       </View>
+      {forecast.upcomingBills > 0 && (
+        <Label tone="secondary" size={11}>
+          {t("bills.included", { amount: money.masked(forecast.upcomingBills) })}
+        </Label>
+      )}
     </View>
   );
 }

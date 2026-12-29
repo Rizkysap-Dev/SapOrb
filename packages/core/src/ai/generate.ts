@@ -9,6 +9,7 @@ import {
   weekdaySchema,
 } from "@saporb/contracts";
 import { z } from "zod";
+import { listBills } from "../actions/bills";
 import { listMissions } from "../actions/goals";
 import { listSubjects } from "../actions/learning";
 import { listNotes } from "../actions/notes";
@@ -216,6 +217,14 @@ export async function briefingContext(
       `Available cash: ${money(overview.liquid)}. This month's income: ${money(overview.forecast.monthlyIncome)}. Expenses: ${money(overview.forecast.monthlyExpense)}.`,
     );
     if (overview.activeBudget) lines.push(`Monthly budget: ${money(overview.activeBudget.monthlyLimit)}.`);
+    const due = (await runner.execute(listBills, {}, options)).bills.filter(
+      (bill) => bill.active && bill.daysUntilDue <= 5,
+    );
+    if (due.length) {
+      lines.push(
+        `Bills due soon: ${due.map((bill) => `${bill.name} ${money(bill.amount)} on ${bill.nextDue}`).join("; ")}.`,
+      );
+    }
   }
   if (caller.can?.("planning", "read")) {
     const agenda = await runner.execute(listAgenda, { from: today, to: today }, options);

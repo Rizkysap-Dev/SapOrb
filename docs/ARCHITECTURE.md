@@ -29,6 +29,14 @@ The in-app assistant, voice, and MCP will all call the same actions.
 
 Every money movement is a `ledger_entries` row with a positive amount in minor units, an optional source account, and an optional destination account. An account balance is the sum of incoming entries minus outgoing entries. Liabilities carry negative balances, so net worth is the sum of all balances.
 
+## Advanced finance
+
+Vaults, savings goals, investments, and debts are accounts. `account_details` holds their extra settings and shares its ID with the account. Moving money between them and wallets is a transfer.
+
+Investment cost basis is replayed from the ledger. Money moved in adds to it, money moved out removes a proportional share, and adjustments record changes in market value.
+
+Recurring bills live in `bills`, and `bill_payments` links each paid occurrence to its expense. The cash flow forecast projects unpaid bills from their schedule. `finance.run_automation` runs due vault sweeps and auto-paid bills on the device, using stable entry IDs so two devices do not record the same one twice.
+
 ## Growth
 
 Agenda items, weekly templates, learning subjects and modules, missions and steps, notes, and focus sessions are separate synced tables linked by ID. Dates are stored as `YYYY-MM-DD` and times as `HH:MM` in the user's time zone.

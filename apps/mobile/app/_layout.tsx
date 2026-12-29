@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { FinanceAutomation } from "../src/features/finance/FinanceAutomation";
 import { LockGate } from "../src/features/security/LockGate";
 import { initI18n } from "../src/i18n";
 import { deviceDefaults } from "../src/lib/device";
@@ -63,6 +64,7 @@ function RootNavigator() {
     <LockProvider initial={initialLock}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <SyncProvider>
+        <FinanceAutomation />
         <LockGate>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bgApp } }}>
             <Stack.Protected guard={profile !== null} redirectTo="onboarding">
@@ -72,6 +74,13 @@ function RootNavigator() {
               <Stack.Screen name="budget" options={{ presentation: "modal" }} />
               <Stack.Screen name="limits" options={{ presentation: "modal" }} />
               <Stack.Screen name="categories" options={{ presentation: "modal" }} />
+              <Stack.Screen name="asset" options={{ presentation: "modal" }} />
+              <Stack.Screen name="asset-form" options={{ presentation: "modal" }} />
+              <Stack.Screen name="move" options={{ presentation: "modal" }} />
+              <Stack.Screen name="debts" options={{ presentation: "modal" }} />
+              <Stack.Screen name="bills" options={{ presentation: "modal" }} />
+              <Stack.Screen name="bill" options={{ presentation: "modal" }} />
+              <Stack.Screen name="wealth" options={{ presentation: "modal" }} />
               <Stack.Screen name="pin" options={{ presentation: "modal" }} />
               <Stack.Screen name="backup" options={{ presentation: "modal" }} />
               <Stack.Screen name="restore" options={{ presentation: "modal" }} />

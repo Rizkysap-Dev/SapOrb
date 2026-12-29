@@ -8,6 +8,7 @@ export const XP_REWARDS: Record<Exclude<XpSource, "focus" | "imported">, number>
   module: 50,
   step: 75,
   note: 30,
+  finance: 25,
 };
 
 export function focusXp(minutes: number): number {

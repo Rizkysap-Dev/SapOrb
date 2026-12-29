@@ -117,7 +117,7 @@ export const focusSessionSchema = syncFieldsSchema.extend({
 });
 export type FocusSession = z.infer<typeof focusSessionSchema>;
 
-export const XP_SOURCES = ["agenda_item", "module", "step", "note", "focus", "imported"] as const;
+export const XP_SOURCES = ["agenda_item", "module", "step", "note", "focus", "finance", "imported"] as const;
 export const xpSourceSchema = z.enum(XP_SOURCES);
 export type XpSource = z.infer<typeof xpSourceSchema>;
 

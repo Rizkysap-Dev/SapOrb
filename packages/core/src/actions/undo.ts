@@ -13,11 +13,15 @@ export const DEPENDENTS: Partial<Record<SyncEntity, [table: string, column: stri
   account: [
     ["ledger_entries", "from_account_id"],
     ["ledger_entries", "to_account_id"],
+    ["account_details", "sweep_to_id"],
+    ["bills", "account_id"],
   ],
   category: [
     ["ledger_entries", "category_id"],
     ["category_limits", "category_id"],
+    ["bills", "category_id"],
   ],
+  bill: [["bill_payments", "bill_id"]],
   subject: [
     ["learning_modules", "subject_id"],
     ["notes", "subject_id"],

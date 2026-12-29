@@ -9,6 +9,7 @@ import {
   pressKey,
 } from "../../lib/money";
 import { type EntryForm, exceedsBalance, formFromEntry, isFormValid, toEntryInput } from "./entryForm";
+import { wealthBreakdown } from "./wealth";
 
 const type = (keys: string[], currency: string) =>
   keys.reduce((value, key) => pressKey(value, key, currency), "");
@@ -72,4 +73,15 @@ describe("entry form", () => {
     expect(exceedsBalance(form, 100, false)).toBe(true);
     expect(exceedsBalance(form, 100, true)).toBe(false);
   });
+});
+
+test("groups accounts for the wealth breakdown", () => {
+  expect(
+    wealthBreakdown([
+      { kind: "wallet", subtype: "cash", balance: 100 },
+      { kind: "wallet", subtype: "credit_card", balance: -20 },
+      { kind: "goal", subtype: null, balance: 50 },
+      { kind: "debt", subtype: "borrowed", balance: -10 },
+    ]),
+  ).toMatchObject({ cash: 100, credit: -20, savings: 50, borrowed: -10 });
 });

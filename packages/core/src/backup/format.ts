@@ -40,7 +40,7 @@ export function validateBackupData(data: BackupData): void {
   if (data.profile.deletedAt !== null) fail("The profile is deleted");
   const accounts = index(data.accounts, "account");
   const categories = index(data.categories, "category");
-  index(data.ledgerEntries, "entry");
+  const entries = index(data.ledgerEntries, "entry");
   index(data.budgets, "budget");
   index(data.categoryLimits, "category limit");
   index(data.legacyImports, "legacy import");
@@ -48,6 +48,23 @@ export function validateBackupData(data: BackupData): void {
   index(data.chatMessages, "message");
   for (const message of data.chatMessages) {
     if (!sessions.has(message.sessionId)) fail(`Message ${message.id} refers to a missing chat`);
+  }
+
+  index(data.accountDetails, "account detail");
+  const bills = index(data.bills, "bill");
+  index(data.billPayments, "bill payment");
+  for (const detail of data.accountDetails) {
+    if (!accounts.has(detail.id) || (detail.sweepToId && !accounts.has(detail.sweepToId))) {
+      fail(`Details for ${detail.id} refer to a missing account`);
+    }
+  }
+  for (const bill of data.bills) {
+    if (!accounts.has(bill.accountId) || (bill.categoryId && !categories.has(bill.categoryId))) {
+      fail(`Bill ${bill.id} refers to missing data`);
+    }
+  }
+  for (const payment of data.billPayments) {
+    if (!entries.has(payment.id) || !bills.has(payment.billId)) fail(`Bill payment ${payment.id} is broken`);
   }
 
   const subjects = index(data.subjects, "subject");

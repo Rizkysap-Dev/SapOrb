@@ -110,7 +110,8 @@
     "tabs": {
       "summary": "Summary",
       "cashflow": "Cash flow",
-      "budgets": "Budgets"
+      "budgets": "Budgets",
+      "assets": "Assets"
     },
     "chart": {
       "week": "Last 10 days",
@@ -508,7 +509,7 @@
     "confirmPrototype": "Your current finance data will be replaced, and growth items will be added.",
     "replace": "Replace",
     "currencyMismatch": "This data is in rupiah, so your currency will change from {{currency}} to IDR.",
-    "preserved": "{{count}} other items, such as bills, will be kept for future updates.",
+    "preserved": "{{count}} other items will be kept for future updates.",
     "importedTitle": "Import complete",
     "skipped": "{{count}} empty or unrecognized records were skipped.",
     "csvExport": "Export transactions (CSV)",
@@ -678,7 +679,27 @@
       "delete_mission_step": "Delete mission step",
       "create_note": "Create note",
       "update_note": "Update note",
-      "delete_note": "Delete note"
+      "delete_note": "Delete note",
+      "setup_vaults": "Set up vaults",
+      "create_vault": "Create vault",
+      "set_vault_sweep": "Change vault transfer",
+      "create_goal": "Create savings goal",
+      "update_asset": "Update account",
+      "archive_asset": "Archive account",
+      "deposit_savings": "Deposit savings",
+      "withdraw_savings": "Withdraw savings",
+      "create_investment": "Add investment",
+      "buy_investment": "Buy investment",
+      "sell_investment": "Sell investment",
+      "update_investment_value": "Update investment value",
+      "create_debt": "Record debt",
+      "repay_debt": "Record repayment",
+      "write_off_debt": "Write off debt",
+      "create_bill": "Create bill",
+      "update_bill": "Update bill",
+      "delete_bill": "Delete bill",
+      "pay_bill": "Pay bill",
+      "skip_bill": "Skip bill"
     }
   },
   "plans": {
@@ -850,5 +871,173 @@
     "title": "Search",
     "placeholder": "Search transactions, notes, agenda…",
     "empty": "Nothing found"
+  },
+  "assets": {
+    "modes": {
+      "savings": "Vaults",
+      "portfolio": "Portfolio"
+    },
+    "totalSavings": "Total savings",
+    "vaults": "Vaults",
+    "cascadeTitle": "Set up vault cascade",
+    "cascadeBody": "Savings move from the monthly vault to the yearly one, and then to the permanent one. You can change or turn this off.",
+    "setupVaults": "Create vaults",
+    "goals": "Savings goals",
+    "goal": "Goal",
+    "noGoals": "Save for something",
+    "noGoalsBody": "Set a target and track your progress.",
+    "newGoal": "New goal",
+    "sweepSummary": {
+      "monthly": "Moves to {{name}} every month",
+      "yearly": "Moves to {{name}} every year"
+    },
+    "permanentBody": "Long-term savings",
+    "noSweep": "No automatic transfer",
+    "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "progress": "Progress",
+    "targetOf": "Target {{amount}}",
+    "portfolioValue": "Investment value",
+    "noAllocation": "No investments yet",
+    "assetsLabel": "assets",
+    "addInvestment": "Add investment",
+    "investmentType": "Type",
+    "investmentTypes": {
+      "stocks": "Stocks",
+      "funds": "Funds",
+      "crypto": "Crypto",
+      "gold": "Gold",
+      "deposit": "Deposit",
+      "other": "Other"
+    },
+    "basisOf": "Cost {{amount}}",
+    "sell": "Sell",
+    "buy": "Buy more",
+    "updateValue": "Update value",
+    "currentValue": "Current value",
+    "valueHistory": "Value history",
+    "history": "History",
+    "archive": "Archive",
+    "archiveBlocked": "Move or clear the balance first.",
+    "sweep": "Automatic transfer",
+    "sweepBody": "Move this vault's whole balance into another vault on a schedule.",
+    "sweepOff": "Off",
+    "sweepInto": "Move into",
+    "sweepLoop": "That would create a loop between vaults.",
+    "edit": "Edit",
+    "new": {
+      "vault": "New vault",
+      "goal": "New savings goal",
+      "investment": "New investment",
+      "debt": "New debt"
+    },
+    "placeholders": {
+      "vault": "Vault name",
+      "goal": "e.g. New laptop",
+      "investment": "e.g. Index fund",
+      "debt": "Person or institution"
+    },
+    "target": "Target amount",
+    "alreadySaved": "Already saved (optional)",
+    "fromWallet": "From wallet",
+    "intoWallet": "Into wallet",
+    "noWallet": "No wallet",
+    "noWalletBody": "Use this for something that already existed. No wallet balance changes.",
+    "noDate": "No date",
+    "clearDate": "Clear date",
+    "moves": {
+      "deposit": "Deposit",
+      "withdraw": "Withdraw",
+      "buy": "Buy more",
+      "sell": "Sell",
+      "repay": "Record repayment",
+      "value": "Update value"
+    },
+    "all": "All",
+    "tooMuch": "The most you can use is {{amount}}.",
+    "permanentWarning": "Withdraw from long-term savings?",
+    "permanentWarningBody": "This vault is meant for the long term."
+  },
+  "debts": {
+    "title": "Debts",
+    "summary": "Owed to you {{lent}} • You owe {{borrowed}}",
+    "types": {
+      "lent": "I lent",
+      "borrowed": "I borrowed"
+    },
+    "totals": {
+      "lent": "Owed to you",
+      "borrowed": "You owe"
+    },
+    "empty": "No open debts",
+    "emptyBody": "Track money you lent or borrowed.",
+    "settled": "Settled",
+    "settledOne": "Settled",
+    "repay": "Repayment",
+    "writeOff": "Write off",
+    "writeOffBody": "Close the remaining {{amount}} without moving money?",
+    "paidOf": "{{paid}} of {{total}} paid",
+    "dueDate": "Due date",
+    "dueOn": "Due {{date}}"
+  },
+  "bills": {
+    "title": "Recurring bills",
+    "new": "New bill",
+    "edit": "Edit bill",
+    "placeholder": "e.g. Internet",
+    "empty": "No recurring bills",
+    "emptyBody": "Add rent, utilities, or subscriptions.",
+    "monthlyTotal": "Average per month",
+    "dueSoon": "{{amount}} due in the next 7 days",
+    "frequencies": {
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "repeats": "Repeats",
+    "nextDue": "Next due date",
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue",
+    "dueIn_one": "Due in {{count}} day",
+    "dueIn_other": "Due in {{count}} days",
+    "paused": "Paused",
+    "auto": "Auto",
+    "pay": "Pay",
+    "skip": "Skip",
+    "payTitle": "Pay {{name}}?",
+    "payBody": "Record an expense of {{amount}}.",
+    "payNow": "Pay for {{date}}",
+    "autoPay": "Record automatically",
+    "autoPayBody": "Log the expense when it's due.",
+    "remind": "Remind me",
+    "remindBody": "Notify me on the due date.",
+    "active": "Active",
+    "payments": "Payments",
+    "reminders": "Reminders",
+    "reminderTitle": "{{name}} is due today",
+    "reminderBody": "{{amount}} is due.",
+    "daily": "Daily review",
+    "dailyDetail": "A reminder to log your day.",
+    "dailyTitle": "Time for your daily review",
+    "dailyBody": "Log today's spending and check off what you finished.",
+    "permissionDenied": "Allow notifications for SapOrb in your device settings.",
+    "included": "Includes {{amount}} in upcoming bills."
+  },
+  "wealth": {
+    "title": "Net worth breakdown",
+    "groups": {
+      "cash": "Cash",
+      "savings": "Savings",
+      "investments": "Investments",
+      "lent": "Owed to you",
+      "borrowed": "You owe",
+      "credit": "Credit cards"
+    },
+    "short": {
+      "cash": "Cash",
+      "savings": "Savings",
+      "investments": "Invest",
+      "lent": "Lent"
+    }
   }
 }

@@ -1,5 +1,7 @@
 import type { Database } from "../db/database";
+import * as assets from "./assets";
 import * as backup from "./backup";
+import * as bills from "./bills";
 import * as budgets from "./budgets";
 import * as chat from "./chat";
 import * as device from "./device";
@@ -13,7 +15,9 @@ import * as profile from "./profile";
 import { ActionRunner, type AnyAction, type Runtime } from "./registry";
 import * as reports from "./reports";
 
+export * from "./assets";
 export * from "./backup";
+export * from "./bills";
 export * from "./budgets";
 export * from "./chat";
 export * from "./device";
@@ -33,6 +37,8 @@ export const actions: readonly AnyAction[] = [
   ...Object.values(finance),
   ...Object.values(budgets),
   ...Object.values(reports),
+  ...Object.values(assets),
+  ...Object.values(bills),
   ...Object.values(goals),
   ...Object.values(growth),
   ...Object.values(learning),
