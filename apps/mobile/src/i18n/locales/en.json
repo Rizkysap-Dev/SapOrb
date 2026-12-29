@@ -1,0 +1,108 @@
+{
+  "common": {
+    "continue": "Continue",
+    "back": "Back",
+    "finish": "Get started",
+    "skip": "Skip for now",
+    "retry": "Try again",
+    "save": "Save",
+    "error": "Something went wrong. Please try again.",
+    "comingSoon": "Coming in a later update"
+  },
+  "startup": {
+    "failed": "SapOrb could not open its database."
+  },
+  "languages": { "en": "English", "id": "Bahasa Indonesia" },
+  "modules": {
+    "finance": "Finance",
+    "planning": "Planning",
+    "learning": "Learning",
+    "goals": "Goals",
+    "notes": "Notes",
+    "news": "News"
+  },
+  "themes": { "dark": "Dark", "light": "Light", "system": "System" },
+  "onboarding": {
+    "step": "Step {{current}} of {{total}}",
+    "welcomeTitle": "Welcome to SapOrb",
+    "welcomeBody": "Your money, plans, and learning in one private app.",
+    "language": "Language",
+    "currency": "Currency",
+    "profileTitle": "What should we call you?",
+    "namePlaceholder": "Your name",
+    "modulesTitle": "What do you want to use?",
+    "modulesBody": "Pick the parts of SapOrb you need. You can change this later.",
+    "walletsTitle": "Set up your wallets",
+    "walletsBody": "Add the places where you keep money.",
+    "cash": "Cash",
+    "walletPlaceholder": "Wallet name",
+    "addWallet": "Add wallet",
+    "removeWallet": "Remove {{name}}",
+    "storageTitle": "Where should your data live?",
+    "storageLocal": "On this device",
+    "storageLocalBody": "Everything is stored and encrypted on this device.",
+    "storageBackup": "Device with backup",
+    "storageSync": "Device with sync",
+    "aiTitle": "Connect your AI",
+    "aiBody": "Optional. Your key is stored securely on this device.",
+    "provider": "Provider",
+    "apiKeyPlaceholder": "Paste your API key"
+  },
+  "tabs": {
+    "home": "Home",
+    "finance": "Finance",
+    "assistant": "{{name}} AI",
+    "growth": "Growth",
+    "settings": "Settings"
+  },
+  "home": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "netWorth": "Net worth",
+    "liquid": "Available cash",
+    "wallets": "Wallets"
+  },
+  "finance": {
+    "title": "Finance",
+    "wallets": "Wallets",
+    "empty": "No wallets yet."
+  },
+  "walletTypes": { "cash": "Cash", "bank": "Bank", "e_wallet": "E-wallet", "credit_card": "Credit card" },
+  "assistant": {
+    "title": "{{name}}",
+    "ready": "Your {{provider}} key is saved on this device.",
+    "missing": "Add an AI key in Settings to connect {{name}}."
+  },
+  "growth": { "title": "Growth" },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "name": "Name",
+    "assistantName": "Assistant name",
+    "language": "Language",
+    "theme": "Appearance",
+    "currency": "Currency",
+    "modules": "Modules",
+    "ai": "AI connection",
+    "removeKey": "Remove key",
+    "keySaved": "Key saved"
+  },
+  "categories": {
+    "food": "Food & drinks",
+    "transport": "Transport",
+    "shopping": "Shopping",
+    "bills": "Bills",
+    "entertainment": "Entertainment",
+    "health": "Health",
+    "education": "Education",
+    "subscription": "Subscriptions",
+    "fees": "Fees",
+    "charity": "Charity",
+    "other_expense": "Other",
+    "salary": "Salary",
+    "freelance": "Freelance",
+    "gifts": "Gifts",
+    "other_income": "Other income"
+  }
+}

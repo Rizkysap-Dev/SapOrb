@@ -15,17 +15,17 @@ SapOrb is an open-source, local-first personal app for iOS and Android. It bring
 
 ## 2. Technology
 
-| Area | Choice |
-| --- | --- |
-| Mobile app | Expo SDK 58, React Native, TypeScript |
-| Navigation | Expo Router |
-| Local database | SQLite with Drizzle ORM |
-| Validation | Zod |
-| Tooling | Bun and Biome |
-| Motion and graphics | Reanimated and React Native SVG |
-| Icons | Lucide |
-| Translations | i18next with one JSON file per language |
-| Optional sync and MCP server | Cloudflare Workers with D1 |
+| Area                         | Choice                                  |
+| ---------------------------- | --------------------------------------- |
+| Mobile app                   | Expo SDK 58, React Native, TypeScript   |
+| Navigation                   | Expo Router                             |
+| Local database               | SQLite with Drizzle ORM                 |
+| Validation                   | Zod                                     |
+| Tooling                      | Bun and Biome                           |
+| Motion and graphics          | Reanimated and React Native SVG         |
+| Icons                        | Lucide                                  |
+| Translations                 | i18next with one JSON file per language |
+| Optional sync and MCP server | Cloudflare Workers with D1              |
 
 ### Repository layout
 
@@ -139,16 +139,16 @@ All repository content is written in English. See [CONTRIBUTING.md](../CONTRIBUT
 
 ## 10. Roadmap
 
-| Phase | Scope |
-| --- | --- |
-| 1. Foundation | Repository, design system, translations, database, onboarding, shared actions |
-| 2. Core finance | Wallets, transactions, budgets, and Home |
-| 3. Security and backup | App lock, backup and restore, prototype import |
-| 4. Sync and MCP | Self-hosted server, sync engine, and finance MCP actions |
-| 5. Assistant | Chat, receipt scanning, and text-based actions |
-| 6. Growth | Agenda, learning, missions, notes, focus, and their MCP actions |
-| 7. Advanced finance | Vaults, goals, investments, debts, bills, and their MCP actions |
-| 8. Voice | Voice Studio on top of the shared actions |
-| 9. Public release | Documentation, APK release, and demo |
+| Phase                  | Scope                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| 1. Foundation          | Repository, design system, translations, database, onboarding, shared actions |
+| 2. Core finance        | Wallets, transactions, budgets, and Home                                      |
+| 3. Security and backup | App lock, backup and restore, prototype import                                |
+| 4. Sync and MCP        | Self-hosted server, sync engine, and finance MCP actions                      |
+| 5. Assistant           | Chat, receipt scanning, and text-based actions                                |
+| 6. Growth              | Agenda, learning, missions, notes, focus, and their MCP actions               |
+| 7. Advanced finance    | Vaults, goals, investments, debts, bills, and their MCP actions               |
+| 8. Voice               | Voice Studio on top of the shared actions                                     |
+| 9. Public release      | Documentation, APK release, and demo                                          |
 
 News and additional storage connectors follow after the first public release.

@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "SapOrb",
+    "slug": "saporb",
+    "version": "0.1.0",
+    "scheme": "saporb",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0B0C0E",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.sapdev.saporb",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "dev.sapdev.saporb",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#151515"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-secure-store",
+      ["expo-sqlite", { "useSQLCipher": true }],
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#0B0C0E", "image": "./assets/logo.png", "imageWidth": 140 }
+      ]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
