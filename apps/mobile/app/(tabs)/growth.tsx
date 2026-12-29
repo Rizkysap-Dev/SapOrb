@@ -1,7 +1,11 @@
-import { useTranslation } from "react-i18next";
-import { Placeholder } from "../../src/features/shell/Placeholder";
+import { useLocalSearchParams } from "expo-router";
+import { GrowthScreen } from "../../src/features/growth/GrowthScreen";
+import { GROWTH_TABS } from "../../src/features/growth/helpers";
+import { useApp } from "../../src/state/AppProvider";
 
 export default function GrowthRoute() {
-  const { t } = useTranslation();
-  return <Placeholder title={t("growth.title")} />;
+  const { tab, at } = useLocalSearchParams<{ tab?: string; at?: string }>();
+  const { generation } = useApp();
+  const initialTab = GROWTH_TABS.find((item) => item.tab === tab)?.tab;
+  return <GrowthScreen key={generation} initialTab={initialTab} request={at} />;
 }

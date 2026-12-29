@@ -43,6 +43,7 @@
         }
       ],
       ["expo-local-authentication", { "faceIDPermission": "SapOrb uses Face ID to unlock the app." }],
+      ["expo-notifications", { "enableRemoteNotifications": false, "color": "#C7F241" }],
       ["expo-sqlite", { "useSQLCipher": true }],
       [
         "expo-splash-screen",

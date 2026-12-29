@@ -1,13 +1,17 @@
 import {
   ACCOUNT_KINDS,
+  ACTIVITY_CATEGORIES,
   type AppModule,
   CATEGORY_KINDS,
   CHAT_ROLES,
   type ChatAction,
   ENTRY_KINDS,
   LANGUAGES,
+  MISSION_CATEGORIES,
+  NOTE_CATEGORIES,
   STORAGE_MODES,
   THEMES,
+  XP_SOURCES,
 } from "@saporb/contracts";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
@@ -141,6 +145,118 @@ export const chatMessages = sqliteTable(
     hasImage: integer("has_image", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [index("chat_messages_session_idx").on(table.sessionId, table.createdAt)],
+);
+
+export const subjects = sqliteTable("subjects", {
+  ...syncColumns(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+});
+
+export const learningModules = sqliteTable(
+  "learning_modules",
+  {
+    ...syncColumns(),
+    subjectId: text("subject_id")
+      .notNull()
+      .references(() => subjects.id),
+    title: text("title").notNull(),
+    notes: text("notes").notNull().default(""),
+    position: integer("position").notNull(),
+    completed: integer("completed", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [index("learning_modules_subject_idx").on(table.subjectId)],
+);
+
+export const missions = sqliteTable("missions", {
+  ...syncColumns(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  category: text("category", { enum: MISSION_CATEGORIES }).notNull(),
+  deadline: text("deadline").notNull(),
+});
+
+export const missionSteps = sqliteTable(
+  "mission_steps",
+  {
+    ...syncColumns(),
+    missionId: text("mission_id")
+      .notNull()
+      .references(() => missions.id),
+    title: text("title").notNull(),
+    notes: text("notes").notNull().default(""),
+    position: integer("position").notNull(),
+    completed: integer("completed", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [index("mission_steps_mission_idx").on(table.missionId)],
+);
+
+const activityColumns = () => ({
+  title: text("title").notNull(),
+  category: text("category", { enum: ACTIVITY_CATEGORIES }).notNull(),
+  emoji: text("emoji").notNull().default(""),
+  startTime: text("start_time").notNull(),
+  endTime: text("end_time").notNull(),
+  notes: text("notes").notNull().default(""),
+});
+
+export const agendaItems = sqliteTable(
+  "agenda_items",
+  {
+    ...syncColumns(),
+    ...activityColumns(),
+    date: text("date").notNull(),
+    completed: integer("completed", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [index("agenda_items_date_idx").on(table.date)],
+);
+
+export const templateActivities = sqliteTable("template_activities", {
+  ...syncColumns(),
+  ...activityColumns(),
+  weekday: integer("weekday").notNull(),
+});
+
+export const notes = sqliteTable(
+  "notes",
+  {
+    ...syncColumns(),
+    title: text("title").notNull(),
+    content: text("content").notNull().default(""),
+    summary: text("summary").notNull().default(""),
+    category: text("category", { enum: NOTE_CATEGORIES }).notNull(),
+    emoji: text("emoji").notNull().default(""),
+    tags: text("tags", { mode: "json" }).$type<string[]>().notNull(),
+    pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
+    subjectId: text("subject_id").references(() => subjects.id),
+  },
+  (table) => [index("notes_subject_idx").on(table.subjectId)],
+);
+
+export const focusSessions = sqliteTable(
+  "focus_sessions",
+  {
+    ...syncColumns(),
+    title: text("title").notNull(),
+    minutes: integer("minutes").notNull(),
+    endedAt: integer("ended_at").notNull(),
+    agendaItemId: text("agenda_item_id").references(() => agendaItems.id),
+    subjectId: text("subject_id").references(() => subjects.id),
+    missionId: text("mission_id").references(() => missions.id),
+  },
+  (table) => [index("focus_sessions_ended_idx").on(table.endedAt)],
+);
+
+export const xpEvents = sqliteTable(
+  "xp_events",
+  {
+    ...syncColumns(),
+    source: text("source", { enum: XP_SOURCES }).notNull(),
+    sourceId: text("source_id"),
+    points: integer("points").notNull(),
+    date: text("date").notNull(),
+  },
+  (table) => [index("xp_events_source_idx").on(table.sourceId), index("xp_events_date_idx").on(table.date)],
 );
 
 /** Device-only preferences that are never synced. */

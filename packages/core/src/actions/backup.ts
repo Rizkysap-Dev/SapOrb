@@ -13,18 +13,28 @@ import { z } from "zod";
 import { CSV_COLUMNS, entriesToCsv } from "../backup/csv";
 import { validateBackupData } from "../backup/format";
 import { importLegacyChats } from "../backup/legacyChats";
+import { importLegacyGrowth } from "../backup/legacyGrowth";
 import { convertPrototype, PROTOTYPE_CURRENCY, parsePrototypeBackup } from "../backup/prototype";
 import { replaceAll, replaceFinance } from "../backup/store";
 import {
   accounts,
+  agendaItems,
   budgets,
   categories,
   categoryLimits,
   chatMessages,
   chatSessions,
+  focusSessions,
+  learningModules,
   ledgerEntries,
   legacyImports,
+  missionSteps,
+  missions,
+  notes,
   profiles,
+  subjects,
+  templateActivities,
+  xpEvents,
 } from "../db/schema";
 import { markReplaced } from "../sync/client";
 import { findProfile, newSyncFields, requireProfile } from "./helpers";
@@ -50,6 +60,15 @@ export const exportBackup = defineRead({
       legacyImports: await ctx.db.select().from(legacyImports),
       chatSessions: await ctx.db.select().from(chatSessions),
       chatMessages: await ctx.db.select().from(chatMessages),
+      subjects: await ctx.db.select().from(subjects),
+      learningModules: await ctx.db.select().from(learningModules),
+      missions: await ctx.db.select().from(missions),
+      missionSteps: await ctx.db.select().from(missionSteps),
+      agendaItems: await ctx.db.select().from(agendaItems),
+      templateActivities: await ctx.db.select().from(templateActivities),
+      notes: await ctx.db.select().from(notes),
+      focusSessions: await ctx.db.select().from(focusSessions),
+      xpEvents: await ctx.db.select().from(xpEvents),
     },
   }),
 });
@@ -67,6 +86,7 @@ export const restoreBackup = defineWrite({
       throw new ActionError("invalid_input", error instanceof Error ? error.message : String(error));
     }
     await replaceAll(ctx, backup.data);
+    await importLegacyGrowth(ctx);
     await markReplaced(ctx.tx);
     return backup.data.profile;
   },
@@ -76,7 +96,7 @@ const label = z.string().trim().min(1).max(60);
 
 export const importPrototype = defineWrite({
   name: "backup.import_prototype",
-  description: "Replace finance data with a backup from the SapDevNexus prototype.",
+  description: "Replace finance data and add growth data from a SapDevNexus prototype backup.",
   scope: "profile",
   localOnly: true,
   input: z.object({
@@ -122,6 +142,7 @@ export const importPrototype = defineWrite({
     validateBackupData(data);
     await replaceFinance(ctx, data);
     await importLegacyChats(ctx);
+    await importLegacyGrowth(ctx);
     await markReplaced(ctx.tx);
     return { profile, skipped: converted.skipped };
   },

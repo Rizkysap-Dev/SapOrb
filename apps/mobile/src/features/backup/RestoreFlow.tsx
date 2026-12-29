@@ -270,6 +270,7 @@ function PrototypePreview({
           [t("backup.accounts"), String(summary.accounts)],
           [t("backup.entries"), String(summary.entries)],
           [t("backup.budgets"), String(summary.budgets)],
+          [t("backup.growth"), String(summary.growth)],
         ]}
       />
       {summary.preserved > 0 && (

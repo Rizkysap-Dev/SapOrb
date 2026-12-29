@@ -1,14 +1,16 @@
 import type { ChatAction, ChatMessage } from "@saporb/contracts";
+import { listGrowthNames } from "@saporb/core";
 import { Check, Cpu, ImageIcon, Undo2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import en from "../../i18n/locales/en.json";
+import { useQuery } from "../../state/AppProvider";
 import { useTheme } from "../../theme/ThemeProvider";
 import { Label, tap } from "../../ui/components";
 import { useMoney } from "../../ui/Money";
 import { type FinanceData, useCategoryName } from "../finance/hooks";
-import { actionLabel, describeActivity } from "../sync/helpers";
+import { actionLabel, activityIds, describeActivity } from "../sync/helpers";
 import { parseInline, parseMarkdown } from "./commands";
 
 const mono = Platform.OS === "ios" ? "Menlo" : "monospace";
@@ -90,13 +92,14 @@ function ActionCard({
   const money = useMoney();
   const categoryName = useCategoryName();
   const [busy, setBusy] = useState(false);
+  const names = useQuery(listGrowthNames, { ids: activityIds(action) });
   const summary = describeActivity(
     action,
     (id) => {
       const account = data.accountById.get(id);
       if (account) return account.name;
       const category = data.categoryById.get(id);
-      return category ? categoryName(category) : undefined;
+      return category ? categoryName(category) : names?.[id];
     },
     money.format,
   );

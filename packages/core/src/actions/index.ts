@@ -4,6 +4,11 @@ import * as budgets from "./budgets";
 import * as chat from "./chat";
 import * as device from "./device";
 import * as finance from "./finance";
+import * as goals from "./goals";
+import * as growth from "./growth";
+import * as learning from "./learning";
+import * as notes from "./notes";
+import * as planning from "./planning";
 import * as profile from "./profile";
 import { ActionRunner, type AnyAction, type Runtime } from "./registry";
 import * as reports from "./reports";
@@ -13,6 +18,11 @@ export * from "./budgets";
 export * from "./chat";
 export * from "./device";
 export * from "./finance";
+export * from "./goals";
+export * from "./growth";
+export * from "./learning";
+export * from "./notes";
+export * from "./planning";
 export * from "./profile";
 export * from "./registry";
 export * from "./reports";
@@ -23,6 +33,11 @@ export const actions: readonly AnyAction[] = [
   ...Object.values(finance),
   ...Object.values(budgets),
   ...Object.values(reports),
+  ...Object.values(goals),
+  ...Object.values(growth),
+  ...Object.values(learning),
+  ...Object.values(notes),
+  ...Object.values(planning),
   ...Object.values(device),
   ...Object.values(backup),
   ...Object.values(chat),

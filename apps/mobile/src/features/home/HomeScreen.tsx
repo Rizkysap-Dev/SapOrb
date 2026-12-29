@@ -5,9 +5,13 @@ import {
   ArrowLeftRight,
   Eye,
   EyeOff,
+  FileText,
   type LucideIcon,
   Plus,
+  ScanLine,
+  Search,
   Target,
+  Timer,
 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +26,10 @@ import { Money, useMoney } from "../../ui/Money";
 import { BackupReminder } from "../backup/BackupReminder";
 import { EntryRow } from "../finance/EntryRow";
 import { useFinanceData } from "../finance/hooks";
+import { openFocus } from "../growth/components";
+import { growthTabs } from "../growth/helpers";
 import { ApprovalNotice } from "../sync/SyncScreen";
+import { ActiveTimer, BriefingCard, GrowthBento, LevelPill, TodayAgenda } from "./HomeGrowth";
 
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -36,6 +43,7 @@ export function HomeScreen() {
     month: "short",
   }).format(now);
   const finance = profile.modules.includes("finance");
+  const growth = growthTabs(profile.modules).length > 0;
 
   return (
     <Screen>
@@ -49,9 +57,12 @@ export function HomeScreen() {
           <Label tone="secondary" size={11} numberOfLines={1}>
             {t(`home.${greetingKey(now.getHours())}`)} • {date}
           </Label>
-          <Label size={15} weight="700" numberOfLines={1}>
-            {profile.name}
-          </Label>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Label size={15} weight="700" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {profile.name}
+            </Label>
+            {growth && <LevelPill />}
+          </View>
         </View>
         {finance && (
           <IconButton
@@ -60,11 +71,18 @@ export function HomeScreen() {
             onPress={() => void money.toggleHidden()}
           />
         )}
+        <IconButton icon={Search} label={t("search.title")} onPress={() => router.push("/search")} />
       </View>
       <BackupReminder />
       <ApprovalNotice />
+      {profile.modules.includes("planning") && <ActiveTimer />}
       {finance ? (
         <FinanceHome />
+      ) : growth ? (
+        <>
+          <QuickActions />
+          <HomeModules />
+        </>
       ) : (
         <Card>
           <Label tone="secondary">{t("home.noModules")}</Label>
@@ -126,26 +144,6 @@ function FinanceHome() {
             color: colors.accentCoral,
           },
         ];
-
-  const actions: { icon: LucideIcon; label: string; onPress: () => void }[] = [
-    { icon: Plus, label: t("home.log"), onPress: () => router.push("/transaction") },
-    {
-      icon: ArrowDownLeft,
-      label: t("entryKinds.income"),
-      onPress: () => router.push({ pathname: "/transaction", params: { kind: "income" } }),
-    },
-    {
-      icon: ArrowLeftRight,
-      label: t("entryKinds.transfer"),
-      onPress: () => router.push({ pathname: "/transaction", params: { kind: "transfer" } }),
-    },
-    {
-      icon: Target,
-      label: t("finance.tabs.budgets"),
-      onPress: () =>
-        router.navigate({ pathname: "/finance", params: { tab: "budgets", at: String(Date.now()) } }),
-    },
-  ];
 
   return (
     <>
@@ -213,26 +211,8 @@ function FinanceHome() {
         )}
       </Card>
 
-      <View style={styles.between}>
-        {actions.map(({ icon: Icon, label, onPress }) => (
-          <Pressable
-            key={label}
-            accessibilityRole="button"
-            onPress={() => {
-              tap();
-              onPress();
-            }}
-            style={({ pressed }) => ({ alignItems: "center", gap: 5, opacity: pressed ? 0.7 : 1 })}
-          >
-            <View style={[styles.tile, { backgroundColor: colors.bgCard, borderColor: colors.borderSubtle }]}>
-              <Icon size={20} color={colors.textPrimary} />
-            </View>
-            <Label tone="secondary" size={11} weight="500">
-              {label}
-            </Label>
-          </Pressable>
-        ))}
-      </View>
+      <QuickActions />
+      <HomeModules />
 
       {budget && (
         <Pressable
@@ -285,6 +265,85 @@ function FinanceHome() {
         ))}
       </View>
     </>
+  );
+}
+
+function HomeModules() {
+  const { modules } = useProfile();
+  return (
+    <>
+      <BriefingCard />
+      {modules.includes("planning") && <TodayAgenda />}
+      {(modules.includes("learning") || modules.includes("notes")) && <GrowthBento />}
+    </>
+  );
+}
+
+function QuickActions() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { modules } = useProfile();
+  const finance = modules.includes("finance");
+  const actions: { icon: LucideIcon; label: string; onPress: () => void }[] = [];
+  if (finance) {
+    actions.push(
+      { icon: Plus, label: t("home.log"), onPress: () => router.push("/transaction") },
+      {
+        icon: ScanLine,
+        label: t("home.scan"),
+        onPress: () => router.navigate({ pathname: "/assistant", params: { scan: String(Date.now()) } }),
+      },
+    );
+  }
+  if (modules.includes("planning")) {
+    actions.push({ icon: Timer, label: t("home.focus"), onPress: () => openFocus() });
+  }
+  if (modules.includes("notes")) {
+    actions.push({ icon: FileText, label: t("home.notes"), onPress: () => router.push("/note") });
+  }
+  if (finance) {
+    const extra = [
+      {
+        icon: ArrowDownLeft,
+        label: t("entryKinds.income"),
+        onPress: () => router.push({ pathname: "/transaction", params: { kind: "income" } }),
+      },
+      {
+        icon: ArrowLeftRight,
+        label: t("entryKinds.transfer"),
+        onPress: () => router.push({ pathname: "/transaction", params: { kind: "transfer" } }),
+      },
+      {
+        icon: Target,
+        label: t("finance.tabs.budgets"),
+        onPress: () =>
+          router.navigate({ pathname: "/finance", params: { tab: "budgets", at: String(Date.now()) } }),
+      },
+    ];
+    actions.push(...extra.slice(0, 4 - actions.length));
+  }
+  if (!actions.length) return null;
+  return (
+    <View style={styles.between}>
+      {actions.map(({ icon: Icon, label, onPress }) => (
+        <Pressable
+          key={label}
+          accessibilityRole="button"
+          onPress={() => {
+            tap();
+            onPress();
+          }}
+          style={({ pressed }) => ({ alignItems: "center", gap: 5, opacity: pressed ? 0.7 : 1 })}
+        >
+          <View style={[styles.tile, { backgroundColor: colors.bgCard, borderColor: colors.borderSubtle }]}>
+            <Icon size={20} color={colors.textPrimary} />
+          </View>
+          <Label tone="secondary" size={11} weight="500">
+            {label}
+          </Label>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 

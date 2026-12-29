@@ -14,6 +14,7 @@ import {
   type AnyAction,
   type Caller,
   entityTables,
+  isInUse,
   isSyncEntity,
   readEntity,
   type Transaction,
@@ -335,7 +336,7 @@ export class AgentService {
       if (!current || current.updatedAt !== change.after) {
         throw new HttpError(409, "conflict", "This data changed after the agent's action");
       }
-      if (!change.before && (await this.inUse(change, changes))) {
+      if (!change.before && (await isInUse(tx, change, changes))) {
         throw new HttpError(409, "conflict", "Other data now depends on this change");
       }
       const updatedAt = Math.max(now, current.updatedAt + 1);
@@ -352,25 +353,6 @@ export class AgentService {
     }
     await this.sync.publish(tx);
     await this.store.sql("UPDATE activity SET status = 'undone' WHERE id = ?", id);
-  }
-
-  private async inUse(change: Change, changes: Change[]): Promise<boolean> {
-    let rows: unknown[][] = [];
-    if (change.entity === "account") {
-      rows = await this.store.sql(
-        "SELECT id FROM ledger_entries WHERE deleted_at IS NULL AND (from_account_id = ? OR to_account_id = ?)",
-        change.id,
-        change.id,
-      );
-    } else if (change.entity === "category") {
-      rows = await this.store.sql(
-        `SELECT id FROM ledger_entries WHERE deleted_at IS NULL AND category_id = ?
-         UNION ALL SELECT id FROM category_limits WHERE deleted_at IS NULL AND category_id = ?`,
-        change.id,
-        change.id,
-      );
-    }
-    return rows.some(([id]) => !changes.some((other) => other.id === id && !other.before));
   }
 }
 

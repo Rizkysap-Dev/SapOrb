@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COMMANDS, chatTitle, matchCommands, parseInline, parseMarkdown } from "./commands";
+import { COMMANDS, chatTitle, matchCommands, parseInline, parseMarkdown, starterCommands } from "./commands";
 
 describe("assistant helpers", () => {
   test("matches slash commands", () => {
@@ -28,4 +28,13 @@ describe("assistant helpers", () => {
       { text: "c", code: true },
     ]);
   });
+});
+
+test("starter commands cover several modules", () => {
+  expect(starterCommands(COMMANDS).map((command) => command.id)).toEqual([
+    "audit",
+    "today",
+    "learn",
+    "goals",
+  ]);
 });

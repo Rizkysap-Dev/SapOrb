@@ -22,6 +22,8 @@ export interface AssistantTurnInput {
   history: readonly Pick<ChatMessage, "role" | "content" | "actions">[];
   text: string;
   image?: AiImage;
+  /** The item the user opened this chat about. */
+  context?: string;
   signal?: AbortSignal;
   onText?: (text: string) => void;
   onAction?: (action: ChatAction) => void;
@@ -86,6 +88,8 @@ export class AssistantEngine {
       `Current local time: ${clock.year}-${pad(clock.month)}-${pad(clock.day)} ${pad(clock.hour)}:${pad(clock.minute)} (${profile.timeZone}). Current timestamp: ${now}.`,
       `Currency: ${profile.currency}. Tool amounts are integers in minor units with ${digits} decimal digits, so 1 ${profile.currency} is ${10 ** digits}. Show amounts to the user in normal units.`,
       "Timestamps in tools are milliseconds since the Unix epoch.",
+      "Planning dates use YYYY-MM-DD and times use HH:MM in the user's time zone.",
+      "Create whole plans with the composite tools such as learning_create_learning_plan, goals_create_mission_plan, and planning_plan_week.",
       "Use tools to look up data instead of guessing. Only change data when the user asks for it.",
       "Some changes wait for the user's confirmation. When a tool returns awaiting_confirmation, tell the user to review it below your reply.",
       "If the user shares a receipt, read the merchant, total, and date, and prepare the matching expense.",
@@ -107,7 +111,8 @@ export class AssistantEngine {
   }
 
   async run(input: AssistantTurnInput): Promise<AssistantTurnResult> {
-    const system = await this.systemPrompt();
+    const base = await this.systemPrompt();
+    const system = input.context ? `${base}\nThis chat is about: ${input.context}` : base;
     const tools = toTools(this.actions);
     const turns = toTurns(input.history);
     const last = turns.at(-1);

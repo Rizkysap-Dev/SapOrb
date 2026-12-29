@@ -1,5 +1,6 @@
 export * from "./actions";
 export * from "./ai/engine";
+export * from "./ai/generate";
 export * from "./ai/providers";
 export * from "./ai/tools";
 export * from "./ai/types";
@@ -13,6 +14,8 @@ export * from "./finance/calendar";
 export * from "./finance/defaults";
 export * from "./finance/ledger";
 export * from "./finance/reports";
+export * from "./growth/calendar";
+export * from "./growth/progress";
 export * from "./money";
 export * from "./security/crypto";
 export * from "./security/lock";

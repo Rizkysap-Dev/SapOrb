@@ -185,6 +185,7 @@ export interface PrototypeSummary {
   accounts: number;
   entries: number;
   budgets: number;
+  growth: number;
   preserved: number;
 }
 
@@ -203,6 +204,21 @@ function legacySections(backup: PrototypeBackup): [string, unknown][] {
   return sections;
 }
 
+const GROWTH_SECTIONS: readonly string[] = [
+  "notes",
+  "subjects",
+  "missions",
+  "dailyActivities",
+  "focusActivities",
+];
+
+function countSections(record: Record<string, unknown>, sections: readonly string[]): number {
+  return sections.reduce((total, section) => {
+    const value = record[section];
+    return total + (Array.isArray(value) ? value.length : 0);
+  }, 0);
+}
+
 export function summarizePrototype(backup: PrototypeBackup): PrototypeSummary {
   const record = backup as Record<string, unknown>;
   return {
@@ -215,10 +231,11 @@ export function summarizePrototype(backup: PrototypeBackup): PrototypeSummary {
       backup.debts.length,
     entries: backup.transactions.length,
     budgets: backup.budgetProfiles.length,
-    preserved: LEGACY_SECTIONS.reduce((total, section) => {
-      const value = record[section];
-      return total + (Array.isArray(value) ? value.length : 0);
-    }, 0),
+    growth: countSections(record, GROWTH_SECTIONS),
+    preserved: countSections(
+      record,
+      LEGACY_SECTIONS.filter((section) => section !== "chatSessions" && !GROWTH_SECTIONS.includes(section)),
+    ),
   };
 }
 

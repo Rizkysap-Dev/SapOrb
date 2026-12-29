@@ -11,6 +11,7 @@ import {
   getProfile,
   listAccounts,
   listEntries,
+  listSubjects,
   pairDevice,
   plainCodec,
   recordEntry,
@@ -244,5 +245,28 @@ describe("agents", () => {
 
     const other = await tool(token, "finance_create_wallet", { name: "Nope", type: "bank" });
     expect((await phone.api.resolveActivity(other.value.activityId, "reject")).status).toBe("rejected");
+  });
+
+  test("creates and undoes growth plans", async () => {
+    const phone = await device("Alex");
+    await phone.client.upload(null);
+    const { token } = await phone.api.createAgent({ name: "Tutor", permissions: { learning: "write" } });
+    const names = (await mcp(token, "tools/list")).result.tools.map((item: { name: string }) => item.name);
+    expect(names).toContain("learning_create_learning_plan");
+    expect(names).not.toContain("notes_list_notes");
+    expect(names).not.toContain("growth_progress");
+
+    const plan = await tool(token, "learning_create_learning_plan", {
+      name: "Rust",
+      modules: [{ title: "Basics" }, { title: "Ownership" }],
+    });
+    expect(plan.error).toBe(false);
+    await phone.client.sync();
+    expect((await phone.runner.execute(listSubjects, {}))[0]?.modules).toHaveLength(2);
+
+    const [activity] = await phone.api.activity();
+    await phone.api.resolveActivity(activity?.id as string, "undo");
+    await phone.client.sync();
+    expect(await phone.runner.execute(listSubjects, {})).toEqual([]);
   });
 });

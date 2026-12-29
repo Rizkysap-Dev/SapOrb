@@ -1,5 +1,5 @@
 import type { ChatMessage } from "@saporb/contracts";
-import { deleteChatMessage, getAssistantSettings, migrateLegacyChats } from "@saporb/core";
+import { createNote, deleteChatMessage, getAssistantSettings, migrateLegacyChats } from "@saporb/core";
 import { setStringAsync } from "expo-clipboard";
 import { router } from "expo-router";
 import {
@@ -9,6 +9,7 @@ import {
   Ellipsis,
   ImagePlus,
   KeyRound,
+  NotebookPen,
   PanelLeft,
   Plus,
   Settings2,
@@ -41,14 +42,24 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { Button, Label, tap } from "../../ui/components";
 import { EmptyState, IconButton, PickerSheet } from "../../ui/controls";
 import { useFinanceData } from "../finance/hooks";
-import { COMMANDS, type Command, matchCommands } from "./commands";
+import { COMMANDS, type Command, chatTitle, matchCommands, starterCommands } from "./commands";
 import { HistorySheet } from "./HistorySheet";
 import { MessageView } from "./MessageView";
 import { useChat } from "./useChat";
 
 const mono = Platform.OS === "ios" ? "Menlo" : "monospace";
 
-export function AssistantScreen({ scan }: { scan?: string }) {
+export function AssistantScreen({
+  scan,
+  prompt,
+  about,
+  request,
+}: {
+  scan?: string;
+  prompt?: string;
+  about?: string;
+  request?: string;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -112,6 +123,15 @@ export function AssistantScreen({ scan }: { scan?: string }) {
     chat.open(null);
     setTimeout(() => void attach("camera"), 500);
   }, [scan, ready]);
+
+  const handledPrompt = useRef<string | undefined>(undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each request starts one new chat.
+  useEffect(() => {
+    if (!prompt || !request || handledPrompt.current === request || !ready) return;
+    handledPrompt.current = request;
+    chat.open(null, about);
+    setInput(prompt);
+  }, [prompt, request, ready]);
 
   const send = (text = input) => {
     const command = commands.find((item) => item.slug === text.trim().toLowerCase());
@@ -214,7 +234,7 @@ export function AssistantScreen({ scan }: { scan?: string }) {
                   </Label>
                 </View>
                 <View style={styles.grid}>
-                  {commands.map((command, index) => (
+                  {starterCommands(commands).map((command, index) => (
                     <Pressable
                       key={command.id}
                       accessibilityRole="button"
@@ -438,6 +458,9 @@ export function AssistantScreen({ scan }: { scan?: string }) {
         value={null}
         options={[
           ...(selected?.content ? [{ value: "copy", label: t("assistant.copy"), icon: Copy }] : []),
+          ...(selected?.role === "assistant" && selected.content && profile.modules.includes("notes")
+            ? [{ value: "note", label: t("assistant.saveNote"), icon: NotebookPen }]
+            : []),
           ...(selected?.role === "user" && selected.content
             ? [{ value: "edit", label: t("assistant.editMessage"), icon: SquarePen }]
             : []),
@@ -447,7 +470,15 @@ export function AssistantScreen({ scan }: { scan?: string }) {
           if (!selected) return;
           if (value === "copy") void setStringAsync(selected.content);
           else if (value === "edit") setInput(selected.content);
-          else void run(deleteChatMessage, { id: selected.id });
+          else if (value === "note") {
+            run(createNote, {
+              title: chatTitle(selected.content.replace(/[#*`]/g, "")) || name,
+              content: selected.content,
+            }).then(
+              () => setTimeout(() => Alert.alert(t("assistant.noteSaved")), 350),
+              () => Alert.alert(t("common.error")),
+            );
+          } else void run(deleteChatMessage, { id: selected.id });
         }}
         onClose={() => setSelected(null)}
       />

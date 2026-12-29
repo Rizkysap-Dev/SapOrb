@@ -78,6 +78,15 @@ function RootNavigator() {
               <Stack.Screen name="sync" options={{ presentation: "modal" }} />
               <Stack.Screen name="agent" options={{ presentation: "modal" }} />
               <Stack.Screen name="ai-settings" options={{ presentation: "modal" }} />
+              <Stack.Screen name="agenda-item" options={{ presentation: "modal" }} />
+              <Stack.Screen name="templates" options={{ presentation: "modal" }} />
+              <Stack.Screen name="plan" options={{ presentation: "modal" }} />
+              <Stack.Screen name="plan-form" options={{ presentation: "modal" }} />
+              <Stack.Screen name="plan-step" options={{ presentation: "modal" }} />
+              <Stack.Screen name="note" options={{ presentation: "modal" }} />
+              <Stack.Screen name="ai-plan" options={{ presentation: "modal" }} />
+              <Stack.Screen name="focus" options={{ presentation: "modal" }} />
+              <Stack.Screen name="search" options={{ presentation: "modal" }} />
             </Stack.Protected>
             <Stack.Protected guard={profile === null} redirectTo="(tabs)">
               <Stack.Screen name="onboarding" />

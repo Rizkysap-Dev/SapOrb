@@ -230,10 +230,13 @@ export const getAssistantSettings = defineRead({
   input: z.object({}),
   run: async (ctx): Promise<AssistantSettings> => {
     const row = await ctx.db.select().from(deviceSettings).where(eq(deviceSettings.key, SETTINGS_KEY)).get();
+    const defaults = assistantSettingsSchema.parse({});
     try {
-      return assistantSettingsSchema.parse(row ? JSON.parse(row.value) : {});
+      const settings = assistantSettingsSchema.parse(row ? JSON.parse(row.value) : {});
+      // Modules added after the settings were saved get the default access.
+      return { ...settings, permissions: { ...defaults.permissions, ...settings.permissions } };
     } catch {
-      return assistantSettingsSchema.parse({});
+      return defaults;
     }
   },
 });

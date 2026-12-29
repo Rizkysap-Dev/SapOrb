@@ -45,7 +45,9 @@ export const chatMessageSchema = syncFieldsSchema.extend({
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 
 export const assistantSettingsSchema = z.object({
-  permissions: z.partialRecord(moduleSchema, permissionLevelSchema).default({ finance: "write" }),
+  permissions: z
+    .partialRecord(moduleSchema, permissionLevelSchema)
+    .default({ finance: "write", planning: "write", learning: "write", goals: "write", notes: "write" }),
   confirmAll: z.boolean().default(false),
   instructions: z.string().max(2000).default(""),
 });

@@ -34,6 +34,7 @@ export function useChat() {
   const controller = useRef<AbortController | null>(null);
   const current = useRef<string | null>(null);
   const busy = useRef(false);
+  const context = useRef<string | undefined>(undefined);
   const lastPrompt = useRef<{ text: string; image?: PickedImage } | null>(null);
   const { run, revision } = app;
 
@@ -55,7 +56,8 @@ export function useChat() {
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  const open = useCallback((id: string | null) => {
+  const open = useCallback((id: string | null, about?: string) => {
+    context.current = about;
     controller.current?.abort();
     current.current = id;
     setLive(null);
@@ -86,6 +88,7 @@ export function useChat() {
       const result = await engine.run({
         history,
         text,
+        context: context.current,
         image: image ? { mimeType: image.mimeType, base64: image.base64 } : undefined,
         signal: abort.signal,
         onText: (value) => current.current === id && setLive((reply) => reply && { ...reply, text: value }),

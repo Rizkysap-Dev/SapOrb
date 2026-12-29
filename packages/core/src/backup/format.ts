@@ -50,6 +50,28 @@ export function validateBackupData(data: BackupData): void {
     if (!sessions.has(message.sessionId)) fail(`Message ${message.id} refers to a missing chat`);
   }
 
+  const subjects = index(data.subjects, "subject");
+  const missions = index(data.missions, "mission");
+  const agenda = index(data.agendaItems, "agenda item");
+  index(data.learningModules, "module");
+  index(data.missionSteps, "step");
+  index(data.templateActivities, "template");
+  index(data.notes, "note");
+  index(data.focusSessions, "focus session");
+  index(data.xpEvents, "XP event");
+  const check = (id: string | null, rows: Map<string, unknown>, owner: string) => {
+    if (id && !rows.has(id)) fail(`${owner} refers to missing data`);
+  };
+  for (const module of data.learningModules) check(module.subjectId, subjects, `Module ${module.id}`);
+  for (const step of data.missionSteps) check(step.missionId, missions, `Step ${step.id}`);
+  for (const note of data.notes) check(note.subjectId, subjects, `Note ${note.id}`);
+  for (const session of data.focusSessions) {
+    const owner = `Focus session ${session.id}`;
+    check(session.agendaItemId, agenda, owner);
+    check(session.subjectId, subjects, owner);
+    check(session.missionId, missions, owner);
+  }
+
   for (const entry of data.ledgerEntries) {
     const problem = validateMovement(entry.kind, entry.fromAccountId, entry.toAccountId);
     if (problem) fail(problem);

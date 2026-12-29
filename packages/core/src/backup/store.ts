@@ -1,4 +1,4 @@
-import type { BackupData } from "@saporb/contracts";
+import type { BackupData, SyncEntity } from "@saporb/contracts";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { WriteContext } from "../actions/registry";
 import {
@@ -14,6 +14,7 @@ import {
   legacyImports,
   profiles,
 } from "../db/schema";
+import { entityTables } from "../sync/entities";
 
 // Keeps each statement well below SQLite's bound parameter limit.
 const CHUNK = 50;
@@ -33,7 +34,23 @@ async function trackAll(ctx: WriteContext, entity: string, rows: readonly { id: 
   );
 }
 
-type FinanceData = Omit<BackupData, "profile" | "chatSessions" | "chatMessages">;
+/** Growth tables in dependency order, keyed by their place in a backup. */
+export const GROWTH_TABLES = {
+  subjects: "subject",
+  learningModules: "learning_module",
+  missions: "mission",
+  missionSteps: "mission_step",
+  agendaItems: "agenda_item",
+  templateActivities: "template_activity",
+  notes: "note",
+  focusSessions: "focus_session",
+  xpEvents: "xp_event",
+} as const satisfies Partial<Record<keyof BackupData, SyncEntity>>;
+
+type FinanceData = Pick<
+  BackupData,
+  "accounts" | "categories" | "ledgerEntries" | "budgets" | "categoryLimits" | "legacyImports"
+>;
 
 /** Replaces all finance records. */
 export async function replaceFinance(ctx: WriteContext, data: FinanceData): Promise<void> {
@@ -73,4 +90,10 @@ export async function replaceAll(ctx: WriteContext, data: BackupData): Promise<v
   await insertAll(ctx, chatMessages, data.chatMessages);
   await trackAll(ctx, "chat_session", data.chatSessions);
   await trackAll(ctx, "chat_message", data.chatMessages);
+  const growth = Object.entries(GROWTH_TABLES) as [keyof typeof GROWTH_TABLES, SyncEntity][];
+  for (const [, entity] of [...growth].reverse()) await ctx.tx.delete(entityTables[entity]);
+  for (const [key, entity] of growth) {
+    await insertAll(ctx, entityTables[entity] as SQLiteTable, data[key] as never[]);
+    await trackAll(ctx, entity, data[key]);
+  }
 }
