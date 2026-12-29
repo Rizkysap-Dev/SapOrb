@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+coverage/
+*.tsbuildinfo
+.expo/
+apps/mobile/ios/
+apps/mobile/android/
+*.apk
+*.aab
+*.ipa
+
+# Local data and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+
+# OS and logs
+.DS_Store
+*.log
