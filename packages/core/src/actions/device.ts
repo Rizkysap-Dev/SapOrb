@@ -3,7 +3,7 @@ import { z } from "zod";
 import { deviceSettings } from "../db/schema";
 import { defineRead, defineWrite } from "./registry";
 
-const keySchema = z.enum(["privacy_mode"]);
+const keySchema = z.enum(["privacy_mode", "last_backup_at"]);
 
 export const getDeviceSetting = defineRead({
   name: "device.get_setting",

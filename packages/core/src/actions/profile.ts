@@ -64,6 +64,7 @@ export const updateProfile = defineWrite({
     theme: profileInputSchema.shape.theme.unwrap().optional(),
     modules: profileInputSchema.shape.modules.optional(),
     assistantName: profileInputSchema.shape.assistantName.unwrap().optional(),
+    storageMode: profileInputSchema.shape.storageMode.unwrap().optional(),
   }),
   run: async (ctx, input) => {
     const current = await requireProfile(ctx.tx);

@@ -15,6 +15,13 @@
       "when": 1798553560255,
       "tag": "0001_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798555679678,
+      "tag": "0002_legacy_imports",
+      "breakpoints": true
     }
   ]
 }

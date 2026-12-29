@@ -6,11 +6,14 @@ import {
   type AnyAction,
   getDeviceSetting,
   getProfile,
+  type LockConfig,
   setDeviceSetting,
   updateProfile,
 } from "@saporb/core";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getActions } from "../data/database";
+import { clearExports } from "../data/files";
+import { clearLock, loadLock } from "../data/lock";
 import {
   type AiCredentials,
   clearAiCredentials,
@@ -25,6 +28,10 @@ interface AppState {
   error: string | null;
   profile: Profile | null;
   ai: AiCredentials | null;
+  initialLock: LockConfig | null;
+  /** Changes whenever all data is replaced, so screens drop stale state. */
+  generation: number;
+  replaceProfile(profile: Profile): Promise<void>;
   revision: number;
   privacy: boolean;
   togglePrivacy(): Promise<void>;
@@ -52,6 +59,8 @@ export function AppProvider({
   const [revision, setRevision] = useState(0);
   const [privacy, setPrivacy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [initialLock, setInitialLock] = useState<LockConfig | null>(null);
+  const [generation, setGeneration] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt triggers a retry.
   useEffect(() => {
@@ -60,11 +69,15 @@ export function AppProvider({
     (async () => {
       try {
         const actions = await getActions();
+        clearExports();
         const [loaded, credentials, privacyValue] = await Promise.all([
           actions.execute(getProfile, {}),
           loadAiCredentials(),
           actions.execute(getDeviceSetting, { key: "privacy_mode" }),
         ]);
+        // The iOS keychain can outlive an uninstalled app.
+        if (!loaded) await clearLock();
+        const lock = loaded ? await loadLock() : null;
         const { timeZone } = deviceDefaults();
         const current =
           loaded && loaded.timeZone !== timeZone
@@ -75,6 +88,7 @@ export function AppProvider({
         setRunner(actions);
         setProfile(current);
         setAiState(credentials);
+        setInitialLock(lock);
         setPrivacy(privacyValue === "1");
         setStatus("ready");
       } catch (cause) {
@@ -119,6 +133,15 @@ export function AppProvider({
       },
       run,
       setProfile,
+      initialLock,
+      generation,
+      replaceProfile: async (next) => {
+        const { timeZone } = deviceDefaults();
+        const current = next.timeZone === timeZone ? next : await run(updateProfile, { timeZone });
+        setLanguage(current.language);
+        setProfile(current);
+        setGeneration((value) => value + 1);
+      },
       updateProfile: async (changes) => {
         const next = await run(updateProfile, changes);
         setLanguage(next.language);
@@ -131,7 +154,7 @@ export function AppProvider({
       },
       retry: () => setAttempt((value) => value + 1),
     }),
-    [status, error, profile, ai, revision, privacy, runner, run],
+    [status, error, profile, ai, revision, privacy, runner, run, initialLock, generation],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

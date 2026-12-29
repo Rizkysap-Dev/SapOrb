@@ -1,5 +1,6 @@
 import { LANGUAGES, MODULES } from "@saporb/contracts";
 import { completeOnboarding } from "@saporb/core";
+import { router } from "expo-router";
 import { ArrowLeft, Check, CloudUpload, RefreshCw, Smartphone, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,6 +41,7 @@ export function OnboardingScreen() {
     wallets: [],
   });
   const [index, setIndex] = useState(0);
+  const [storageMode, setStorageMode] = useState<"local" | "backup">("local");
   const [walletName, setWalletName] = useState("");
   const [provider, setProvider] = useState<AiProvider>("gemini");
   const [apiKey, setApiKey] = useState("");
@@ -69,6 +71,7 @@ export function OnboardingScreen() {
           currency: draft.currency,
           timeZone: defaults.timeZone,
           modules: draft.modules,
+          storageMode,
         },
         wallets: walletsFor(draft, t("onboarding.cash")),
       });
@@ -81,13 +84,18 @@ export function OnboardingScreen() {
 
   const storageOptions = [
     {
+      mode: "local" as const,
       icon: Smartphone,
       title: t("onboarding.storageLocal"),
       body: t("onboarding.storageLocalBody"),
-      active: true,
     },
-    { icon: CloudUpload, title: t("onboarding.storageBackup"), body: t("common.comingSoon"), active: false },
-    { icon: RefreshCw, title: t("onboarding.storageSync"), body: t("common.comingSoon"), active: false },
+    {
+      mode: "backup" as const,
+      icon: CloudUpload,
+      title: t("onboarding.storageBackup"),
+      body: t("onboarding.storageBackupBody"),
+    },
+    { mode: null, icon: RefreshCw, title: t("onboarding.storageSync"), body: t("common.comingSoon") },
   ];
 
   return (
@@ -249,22 +257,42 @@ export function OnboardingScreen() {
             <Label size={24} weight="700">
               {t("onboarding.storageTitle")}
             </Label>
-            {storageOptions.map(({ icon: Icon, title, body, active }) => (
-              <Card
-                key={title}
-                accessibilityState={{ selected: active, disabled: !active }}
-                style={[styles.option, active ? { borderColor: colors.accentLimeInk } : { opacity: 0.5 }]}
-              >
-                <Icon size={22} color={active ? colors.accentLimeInk : colors.textSecondary} />
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Label weight="700">{title}</Label>
-                  <Label tone="secondary" size={13}>
-                    {body}
-                  </Label>
-                </View>
-                {active && <Check size={18} color={colors.accentLimeInk} />}
-              </Card>
-            ))}
+            {storageOptions.map(({ mode, icon: Icon, title, body }) => {
+              const active = mode === storageMode;
+              return (
+                <Pressable
+                  key={title}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active, disabled: mode === null }}
+                  disabled={mode === null}
+                  onPress={() => {
+                    if (!mode) return;
+                    tap();
+                    setStorageMode(mode);
+                  }}
+                >
+                  <Card
+                    style={[
+                      styles.option,
+                      active
+                        ? { borderColor: colors.accentLimeInk }
+                        : mode === null
+                          ? { opacity: 0.5 }
+                          : null,
+                    ]}
+                  >
+                    <Icon size={22} color={active ? colors.accentLimeInk : colors.textSecondary} />
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Label weight="700">{title}</Label>
+                      <Label tone="secondary" size={13}>
+                        {body}
+                      </Label>
+                    </View>
+                    {active && <Check size={18} color={colors.accentLimeInk} />}
+                  </Card>
+                </Pressable>
+              );
+            })}
           </>
         )}
 
@@ -315,11 +343,22 @@ export function OnboardingScreen() {
             />
           </>
         ) : (
-          <Button
-            title={t("common.continue")}
-            disabled={!canContinue(step, draft)}
-            onPress={() => setIndex(index + 1)}
-          />
+          <>
+            <Button
+              title={t("common.continue")}
+              disabled={!canContinue(step, draft)}
+              onPress={() => setIndex(index + 1)}
+            />
+            {step === "welcome" && (
+              <Button
+                variant="secondary"
+                title={t("onboarding.restore")}
+                onPress={() =>
+                  router.push({ pathname: "/onboarding-restore", params: { language: draft.language } })
+                }
+              />
+            )}
+          </>
         )}
       </View>
     </KeyboardAvoidingView>

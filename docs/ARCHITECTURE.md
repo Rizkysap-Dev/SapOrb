@@ -28,6 +28,16 @@ The in-app assistant, voice, and MCP will all call the same actions.
 
 Every money movement is a `ledger_entries` row with a positive amount in minor units, an optional source account, and an optional destination account. An account balance is the sum of incoming entries minus outgoing entries. Liabilities carry negative balances, so net worth is the sum of all balances.
 
+## Security and backup
+
+The app lock stores a salted PBKDF2-SHA256 hash of the PIN in the secure store. After five failed attempts, each further failure doubles the waiting time.
+
+A backup is a JSON document described by `backupSchema` in `@saporb/contracts`. It contains every user record, including deleted ones, and excludes secrets and device settings. Password-protected backups wrap that document with AES-256-GCM using a key derived with PBKDF2-SHA256. Restore validates the whole file and replaces all data in one transaction.
+
+The mobile app derives keys with the local `saporb-kdf` native module and encrypts with expo-crypto. Other platforms can use the JavaScript `CryptoProvider` in `@saporb/core`.
+
+The SapDevNexus importer converts finance records into the ledger. Data for features SapOrb does not have yet is kept in `legacy_imports` so later versions can migrate it.
+
 ## Migrations
 
 After changing `packages/core/src/db/schema.ts`, run `bun run db:generate` and commit the generated files.

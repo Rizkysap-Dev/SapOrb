@@ -4,9 +4,11 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { LockGate } from "../src/features/security/LockGate";
 import { initI18n } from "../src/i18n";
 import { deviceDefaults } from "../src/lib/device";
 import { AppProvider, useApp } from "../src/state/AppProvider";
+import { LockProvider } from "../src/state/LockProvider";
 import { ThemeProvider, useTheme } from "../src/theme/ThemeProvider";
 import { Button, Label } from "../src/ui/components";
 
@@ -33,7 +35,7 @@ function ThemedRoot() {
 
 function RootNavigator() {
   const { t } = useTranslation();
-  const { status, error, profile, retry } = useApp();
+  const { status, error, profile, retry, initialLock } = useApp();
   const { colors, scheme } = useTheme();
 
   useEffect(() => {
@@ -57,21 +59,27 @@ function RootNavigator() {
   }
 
   return (
-    <>
+    <LockProvider initial={initialLock}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bgApp } }}>
-        <Stack.Protected guard={profile !== null} redirectTo="onboarding">
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="transaction" options={{ presentation: "modal" }} />
-          <Stack.Screen name="wallet" options={{ presentation: "modal" }} />
-          <Stack.Screen name="budget" options={{ presentation: "modal" }} />
-          <Stack.Screen name="limits" options={{ presentation: "modal" }} />
-          <Stack.Screen name="categories" options={{ presentation: "modal" }} />
-        </Stack.Protected>
-        <Stack.Protected guard={profile === null} redirectTo="(tabs)">
-          <Stack.Screen name="onboarding" />
-        </Stack.Protected>
-      </Stack>
-    </>
+      <LockGate>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bgApp } }}>
+          <Stack.Protected guard={profile !== null} redirectTo="onboarding">
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="transaction" options={{ presentation: "modal" }} />
+            <Stack.Screen name="wallet" options={{ presentation: "modal" }} />
+            <Stack.Screen name="budget" options={{ presentation: "modal" }} />
+            <Stack.Screen name="limits" options={{ presentation: "modal" }} />
+            <Stack.Screen name="categories" options={{ presentation: "modal" }} />
+            <Stack.Screen name="pin" options={{ presentation: "modal" }} />
+            <Stack.Screen name="backup" options={{ presentation: "modal" }} />
+            <Stack.Screen name="restore" options={{ presentation: "modal" }} />
+          </Stack.Protected>
+          <Stack.Protected guard={profile === null} redirectTo="(tabs)">
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="onboarding-restore" options={{ presentation: "modal" }} />
+          </Stack.Protected>
+        </Stack>
+      </LockGate>
+    </LockProvider>
   );
 }

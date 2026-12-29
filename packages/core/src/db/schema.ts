@@ -110,6 +110,15 @@ export const categoryLimits = sqliteTable(
   (table) => [index("category_limits_category_idx").on(table.categoryId)],
 );
 
+/** Imported data kept until SapOrb supports the matching feature. */
+export const legacyImports = sqliteTable("legacy_imports", {
+  ...syncColumns(),
+  source: text("source", { enum: ["sapdevnexus"] }).notNull(),
+  section: text("section").notNull(),
+  accountId: text("account_id").references(() => accounts.id),
+  payload: text("payload").notNull(),
+});
+
 /** Device-only preferences that are never synced. */
 export const deviceSettings = sqliteTable("device_settings", {
   key: text("key").primaryKey(),

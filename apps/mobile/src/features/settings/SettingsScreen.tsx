@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import { AI_PROVIDERS, type AiProvider, providerLabel } from "../../data/secrets";
 import { useApp, useProfile } from "../../state/AppProvider";
 import { Button, Card, Chip, ChipRow, Field, Label, Screen, Section } from "../../ui/components";
+import { BackupSettings } from "../backup/BackupScreens";
 import { toggleModule } from "../onboarding/draft";
+import { SecuritySettings } from "../security/SecuritySettings";
 
 export function SettingsScreen() {
   const { t } = useTranslation();
@@ -120,6 +122,9 @@ export function SettingsScreen() {
           ))}
         </ChipRow>
       </Section>
+
+      <SecuritySettings />
+      <BackupSettings />
 
       <Section title={t("settings.ai")}>
         {app.ai ? (
