@@ -8,6 +8,8 @@ export type SqlValue = string | number | null | Uint8Array;
 export interface SqlDriver {
   /** Runs a statement and returns its rows as arrays of column values. */
   query(sql: string, params: SqlValue[]): Promise<SqlValue[][]>;
+  /** Replaces BEGIN and COMMIT on platforms that manage transactions themselves. */
+  transaction?<T>(work: () => Promise<T>): Promise<T>;
 }
 
 export type Schema = typeof schema;
@@ -40,6 +42,16 @@ export class Database {
     );
     for (const migration of migrations) {
       if (applied.has(migration.tag)) continue;
+      if (this.driver.transaction) {
+        await this.driver.transaction(async () => {
+          for (const statement of migration.statements) await this.driver.query(statement, []);
+          await this.driver.query("INSERT INTO schema_migrations (tag, applied_at) VALUES (?, ?)", [
+            migration.tag,
+            Date.now(),
+          ]);
+        });
+        continue;
+      }
       await this.driver.query("BEGIN", []);
       try {
         for (const statement of migration.statements) await this.driver.query(statement, []);
@@ -57,7 +69,19 @@ export class Database {
 
   /** Runs transactions one at a time on the shared connection. */
   transaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+    const custom = this.driver.transaction?.bind(this.driver);
+    if (custom) return this.enqueue(() => custom(() => work(this.orm as unknown as Transaction)));
     return this.enqueue(() => this.orm.transaction(work));
+  }
+
+  /** Runs a raw statement after any pending transaction has finished. */
+  query(sql: string, params: SqlValue[] = []): Promise<SqlValue[][]> {
+    return this.enqueue(() => this.driver.query(sql, params));
+  }
+
+  /** Runs a raw statement inside a transaction that is already running. */
+  queryInTransaction(sql: string, params: SqlValue[] = []): Promise<SqlValue[][]> {
+    return this.driver.query(sql, params);
   }
 
   /** Runs a read after any pending transaction has finished. */

@@ -52,6 +52,12 @@ jobs:
           bunx drizzle-kit generate
           test -z "$(git status --porcelain drizzle)"
 
+      - name: Build sync server
+        working-directory: apps/sync-server
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: bun run build
+
       - name: Bundle mobile app
         working-directory: apps/mobile
         run: bun run export

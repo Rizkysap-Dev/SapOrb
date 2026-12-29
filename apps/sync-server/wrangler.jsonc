@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "saporb-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "SYNC", "class_name": "SyncObject" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncObject"] }],
+  "observability": { "enabled": true }
+}

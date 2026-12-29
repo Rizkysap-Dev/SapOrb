@@ -32,6 +32,8 @@ interface AppState {
   /** Changes whenever all data is replaced, so screens drop stale state. */
   generation: number;
   replaceProfile(profile: Profile): Promise<void>;
+  /** Reloads the profile and screens after data changed outside the app. */
+  refresh(): Promise<void>;
   revision: number;
   privacy: boolean;
   togglePrivacy(): Promise<void>;
@@ -141,6 +143,15 @@ export function AppProvider({
         setLanguage(current.language);
         setProfile(current);
         setGeneration((value) => value + 1);
+      },
+      refresh: async () => {
+        if (!runner) return;
+        const next = await runner.execute(getProfile, {});
+        if (next) {
+          setLanguage(next.language);
+          setProfile(next);
+        }
+        setRevision((value) => value + 1);
       },
       updateProfile: async (changes) => {
         const next = await run(updateProfile, changes);

@@ -12,3 +12,7 @@ export * from "./finance/reports";
 export * from "./money";
 export * from "./security/crypto";
 export * from "./security/lock";
+export * from "./sync/api";
+export * from "./sync/client";
+export * from "./sync/codec";
+export * from "./sync/entities";

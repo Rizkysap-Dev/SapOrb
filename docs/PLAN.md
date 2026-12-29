@@ -25,7 +25,7 @@ SapOrb is an open-source, local-first personal app for iOS and Android. It bring
 | Motion and graphics          | Reanimated and React Native SVG         |
 | Icons                        | Lucide                                  |
 | Translations                 | i18next with one JSON file per language |
-| Optional sync and MCP server | Cloudflare Workers with D1              |
+| Optional sync and MCP server | Cloudflare Workers with Durable Objects |
 
 ### Repository layout
 

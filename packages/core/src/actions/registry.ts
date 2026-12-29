@@ -75,6 +75,11 @@ export interface ExecuteOptions {
   caller?: Caller;
   /** Repeating a write with the same request ID returns the first result. */
   requestId?: string;
+  /** Runs inside the write's transaction before and after the action. */
+  hooks?: {
+    before?(tx: Transaction): Promise<void>;
+    after?(tx: Transaction, changes: { entity: string; entityId: string }[], result: unknown): Promise<void>;
+  };
 }
 
 export type ActionInput<A extends AnyAction> = z.input<A["input"]>;
@@ -130,14 +135,18 @@ export class ActionRunner {
           return previous.result as ActionOutput<A>;
         }
       }
+      const changes: { entity: string; entityId: string }[] = [];
       const ctx: WriteContext = {
         ...runtime,
         tx,
         track: async (entity, entityId) => {
+          changes.push({ entity, entityId });
           await tx.insert(changeLog).values({ entity, entityId, changedAt: runtime.now() });
         },
       };
+      await options.hooks?.before?.(tx);
       const result = await action.run(ctx, parsed.data);
+      await options.hooks?.after?.(tx, changes, result);
       if (options.requestId) {
         await tx.insert(actionLog).values({
           requestId: options.requestId,

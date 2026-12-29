@@ -9,7 +9,7 @@ import {
   setDeviceSetting,
 } from "@saporb/core";
 import { router } from "expo-router";
-import { BellRing, Download, FileSpreadsheet, Upload } from "lucide-react-native";
+import { BellRing, Download, FileSpreadsheet, RefreshCw, Upload } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
@@ -83,16 +83,18 @@ export function BackupSettings() {
         {profile.modules.includes("finance") && (
           <SettingsRow icon={FileSpreadsheet} title={t("backup.csvExport")} onPress={exportCsv} />
         )}
-        <SettingsRow
-          icon={BellRing}
-          title={t("backup.reminder")}
-          detail={t("backup.reminderDetail")}
-          toggle={{
-            value: profile.storageMode === "backup",
-            onChange: (value) =>
-              attempt(() => app.updateProfile({ storageMode: value ? "backup" : "local" })),
-          }}
-        />
+        {profile.storageMode !== "sync" && (
+          <SettingsRow
+            icon={BellRing}
+            title={t("backup.reminder")}
+            detail={t("backup.reminderDetail")}
+            toggle={{
+              value: profile.storageMode === "backup",
+              onChange: (value) =>
+                attempt(() => app.updateProfile({ storageMode: value ? "backup" : "local" })),
+            }}
+          />
+        )}
       </Card>
       {failed && <Label tone="danger">{t("common.error")}</Label>}
     </Section>
@@ -208,6 +210,14 @@ export function OnboardingRestoreScreen({ language }: { language: Language }) {
   return (
     <FormScreen title={t("backup.restoreTitle")}>
       <RestoreFlow onboarding={{ language, timeZone: deviceDefaults().timeZone, modules: DEFAULT_MODULES }} />
+      <Card>
+        <SettingsRow
+          icon={RefreshCw}
+          title={t("sync.join")}
+          detail={t("sync.joinDetail")}
+          onPress={() => router.replace("/onboarding-sync")}
+        />
+      </Card>
     </FormScreen>
   );
 }

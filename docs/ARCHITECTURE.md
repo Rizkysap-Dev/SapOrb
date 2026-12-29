@@ -2,11 +2,12 @@
 
 ## Packages
 
-| Package             | Responsibility                                                     |
-| ------------------- | ------------------------------------------------------------------ |
-| `@saporb/contracts` | Zod schemas and types shared by every app.                         |
-| `@saporb/core`      | Database schema, ledger logic, money handling, and shared actions. |
-| `@saporb/mobile`    | Expo app for iOS and Android.                                      |
+| Package               | Responsibility                                                     |
+| --------------------- | ------------------------------------------------------------------ |
+| `@saporb/contracts`   | Zod schemas and types shared by every app.                         |
+| `@saporb/core`        | Database schema, ledger logic, money handling, and shared actions. |
+| `@saporb/mobile`      | Expo app for iOS and Android.                                      |
+| `@saporb/sync-server` | Self-hosted sync and MCP server on Cloudflare Workers.             |
 
 Shared packages must not import React Native, Expo, or Node.js APIs. Lint enforces this.
 
@@ -37,6 +38,12 @@ A backup is a JSON document described by `backupSchema` in `@saporb/contracts`. 
 The mobile app derives keys with the local `saporb-kdf` native module and encrypts with expo-crypto. Other platforms can use the JavaScript `CryptoProvider` in `@saporb/core`.
 
 The SapDevNexus importer converts finance records into the ledger. Data for features SapOrb does not have yet is kept in `legacy_imports` so later versions can migrate it.
+
+## Sync and MCP
+
+`apps/sync-server` keeps one copy of the user's data in a SQLite-backed Durable Object, which supports the interactive transactions that `ActionRunner` needs. Devices pair with a single-use code and receive their own token. `SyncClient` in `@saporb/core` pushes records listed in `change_log` and pulls records changed on the server.
+
+The MCP endpoint at `/mcp` exposes every shared action that is not `localOnly`. Agent tokens carry per-module permissions. Agent writes are recorded with their previous state so they can be undone. See [SYNC.md](SYNC.md) for setup.
 
 ## Migrations
 
