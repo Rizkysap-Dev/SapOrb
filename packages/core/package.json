@@ -1,0 +1,24 @@
+{
+  "name": "@saporb/core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate && bun scripts/bundle-migrations.ts"
+  },
+  "dependencies": {
+    "@saporb/contracts": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "drizzle-kit": "0.31.11",
+    "typescript": "catalog:"
+  }
+}

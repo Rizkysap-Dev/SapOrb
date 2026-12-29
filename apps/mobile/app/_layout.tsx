@@ -1,0 +1,72 @@
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { initI18n } from "../src/i18n";
+import { deviceDefaults } from "../src/lib/device";
+import { AppProvider, useApp } from "../src/state/AppProvider";
+import { ThemeProvider, useTheme } from "../src/theme/ThemeProvider";
+import { Button, Label } from "../src/ui/components";
+
+void SplashScreen.preventAutoHideAsync();
+const initialLanguage = deviceDefaults().language;
+initI18n(initialLanguage);
+
+export default function RootLayout() {
+  return (
+    <AppProvider fallbackLanguage={initialLanguage}>
+      <ThemedRoot />
+    </AppProvider>
+  );
+}
+
+function ThemedRoot() {
+  const { profile } = useApp();
+  return (
+    <ThemeProvider preference={profile?.theme ?? "dark"}>
+      <RootNavigator />
+    </ThemeProvider>
+  );
+}
+
+function RootNavigator() {
+  const { t } = useTranslation();
+  const { status, error, profile, retry } = useApp();
+  const { colors, scheme } = useTheme();
+
+  useEffect(() => {
+    if (status !== "loading") void SplashScreen.hideAsync();
+  }, [status]);
+
+  if (status === "loading") return <View style={{ flex: 1, backgroundColor: colors.bgApp }} />;
+
+  if (status === "error") {
+    return (
+      <View
+        style={{ flex: 1, justifyContent: "center", padding: 24, gap: 16, backgroundColor: colors.bgApp }}
+      >
+        <Label size={18} weight="700">
+          {t("startup.failed")}
+        </Label>
+        <Label tone="secondary">{error}</Label>
+        <Button title={t("common.retry")} onPress={retry} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bgApp } }}>
+        <Stack.Protected guard={profile !== null} redirectTo="onboarding">
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={profile === null} redirectTo="(tabs)">
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}

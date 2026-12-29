@@ -1,0 +1,146 @@
+import type { Language, Profile } from "@saporb/contracts";
+import {
+  type ActionInput,
+  type ActionOutput,
+  type ActionRunner,
+  type AnyAction,
+  getProfile,
+  updateProfile,
+} from "@saporb/core";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { getActions } from "../data/database";
+import {
+  type AiCredentials,
+  clearAiCredentials,
+  loadAiCredentials,
+  saveAiCredentials,
+} from "../data/secrets";
+import { setLanguage } from "../i18n";
+
+interface AppState {
+  status: "loading" | "ready" | "error";
+  error: string | null;
+  profile: Profile | null;
+  ai: AiCredentials | null;
+  revision: number;
+  run<A extends AnyAction>(action: A, input: ActionInput<A>): Promise<ActionOutput<A>>;
+  updateProfile(changes: ActionInput<typeof updateProfile>): Promise<void>;
+  setProfile(profile: Profile): void;
+  setAi(credentials: AiCredentials | null): Promise<void>;
+  retry(): void;
+}
+
+const AppContext = createContext<AppState | null>(null);
+
+export function AppProvider({
+  fallbackLanguage,
+  children,
+}: {
+  fallbackLanguage: Language;
+  children: ReactNode;
+}) {
+  const [runner, setRunner] = useState<ActionRunner | null>(null);
+  const [status, setStatus] = useState<AppState["status"]>("loading");
+  const [error, setError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [ai, setAiState] = useState<AiCredentials | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt triggers a retry.
+  useEffect(() => {
+    let active = true;
+    setStatus("loading");
+    (async () => {
+      try {
+        const actions = await getActions();
+        const [loaded, credentials] = await Promise.all([
+          actions.execute(getProfile, {}),
+          loadAiCredentials(),
+        ]);
+        if (!active) return;
+        setLanguage(loaded?.language ?? fallbackLanguage);
+        setRunner(actions);
+        setProfile(loaded);
+        setAiState(credentials);
+        setStatus("ready");
+      } catch (cause) {
+        if (!active) return;
+        setError(cause instanceof Error ? cause.message : String(cause));
+        setStatus("error");
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [attempt, fallbackLanguage]);
+
+  const run = useCallback(
+    async <A extends AnyAction>(action: A, input: ActionInput<A>): Promise<ActionOutput<A>> => {
+      if (!runner) throw new Error("Database is not ready");
+      const result = await runner.execute(action, input);
+      if (action.access === "write") setRevision((value) => value + 1);
+      return result;
+    },
+    [runner],
+  );
+
+  const value = useMemo<AppState>(
+    () => ({
+      status,
+      error,
+      profile,
+      ai,
+      revision,
+      run,
+      setProfile,
+      updateProfile: async (changes) => {
+        const next = await run(updateProfile, changes);
+        setLanguage(next.language);
+        setProfile(next);
+      },
+      setAi: async (credentials) => {
+        if (credentials) await saveAiCredentials(credentials);
+        else await clearAiCredentials();
+        setAiState(credentials);
+      },
+      retry: () => setAttempt((value) => value + 1),
+    }),
+    [status, error, profile, ai, revision, run],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppState {
+  const value = useContext(AppContext);
+  if (!value) throw new Error("useApp must be used inside AppProvider");
+  return value;
+}
+
+export function useProfile(): Profile {
+  const { profile } = useApp();
+  if (!profile) throw new Error("Profile is not available");
+  return profile;
+}
+
+/** Loads data from a read action and reloads it after every write. */
+export function useQuery<A extends AnyAction>(action: A, input: ActionInput<A>) {
+  const { run, revision } = useApp();
+  const [data, setData] = useState<ActionOutput<A> | null>(null);
+  const key = JSON.stringify(input);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: key stands in for input and revision triggers reloads.
+  useEffect(() => {
+    let active = true;
+    run(action, JSON.parse(key)).then(
+      (result) => active && setData(result),
+      (cause) => console.error(cause),
+    );
+    return () => {
+      active = false;
+    };
+  }, [run, action, key, revision]);
+
+  return data;
+}

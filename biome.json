@@ -1,0 +1,41 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!**/drizzle"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noReactNativeRawText": { "level": "error", "options": { "skip": ["Label"] } }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/**/src/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "Shared packages must stay UI-independent.",
+                  "react-native": "Shared packages must stay platform-independent."
+                },
+                "patterns": [
+                  {
+                    "group": ["node:*", "bun:*", "expo-*"],
+                    "message": "Shared packages must stay platform-independent."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

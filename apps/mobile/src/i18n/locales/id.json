@@ -1,0 +1,108 @@
+{
+  "common": {
+    "continue": "Lanjut",
+    "back": "Kembali",
+    "finish": "Mulai",
+    "skip": "Lewati dulu",
+    "retry": "Coba lagi",
+    "save": "Simpan",
+    "error": "Terjadi kesalahan. Silakan coba lagi.",
+    "comingSoon": "Hadir di pembaruan berikutnya"
+  },
+  "startup": {
+    "failed": "SapOrb tidak dapat membuka databasenya."
+  },
+  "languages": { "en": "English", "id": "Bahasa Indonesia" },
+  "modules": {
+    "finance": "Keuangan",
+    "planning": "Agenda",
+    "learning": "Belajar",
+    "goals": "Target",
+    "notes": "Catatan",
+    "news": "Berita"
+  },
+  "themes": { "dark": "Gelap", "light": "Terang", "system": "Sistem" },
+  "onboarding": {
+    "step": "Langkah {{current}} dari {{total}}",
+    "welcomeTitle": "Selamat datang di SapOrb",
+    "welcomeBody": "Keuangan, rencana, dan belajarmu dalam satu aplikasi pribadi.",
+    "language": "Bahasa",
+    "currency": "Mata uang",
+    "profileTitle": "Kami harus memanggilmu apa?",
+    "namePlaceholder": "Namamu",
+    "modulesTitle": "Apa yang ingin kamu pakai?",
+    "modulesBody": "Pilih bagian SapOrb yang kamu butuhkan. Kamu bisa mengubahnya nanti.",
+    "walletsTitle": "Siapkan dompetmu",
+    "walletsBody": "Tambahkan tempat kamu menyimpan uang.",
+    "cash": "Tunai",
+    "walletPlaceholder": "Nama dompet",
+    "addWallet": "Tambah dompet",
+    "removeWallet": "Hapus {{name}}",
+    "storageTitle": "Di mana datamu disimpan?",
+    "storageLocal": "Di perangkat ini",
+    "storageLocalBody": "Semua data disimpan dan dienkripsi di perangkat ini.",
+    "storageBackup": "Perangkat dengan cadangan",
+    "storageSync": "Perangkat dengan sinkronisasi",
+    "aiTitle": "Hubungkan AI-mu",
+    "aiBody": "Opsional. Kuncimu disimpan dengan aman di perangkat ini.",
+    "provider": "Penyedia",
+    "apiKeyPlaceholder": "Tempel kunci API-mu"
+  },
+  "tabs": {
+    "home": "Beranda",
+    "finance": "Keuangan",
+    "assistant": "{{name}} AI",
+    "growth": "Tumbuh",
+    "settings": "Setelan"
+  },
+  "home": {
+    "morning": "Selamat pagi",
+    "afternoon": "Selamat siang",
+    "evening": "Selamat malam",
+    "netWorth": "Total kekayaan",
+    "liquid": "Kas tersedia",
+    "wallets": "Dompet"
+  },
+  "finance": {
+    "title": "Keuangan",
+    "wallets": "Dompet",
+    "empty": "Belum ada dompet."
+  },
+  "walletTypes": { "cash": "Tunai", "bank": "Bank", "e_wallet": "E-wallet", "credit_card": "Kartu kredit" },
+  "assistant": {
+    "title": "{{name}}",
+    "ready": "Kunci {{provider}} tersimpan di perangkat ini.",
+    "missing": "Tambahkan kunci AI di Setelan untuk menghubungkan {{name}}."
+  },
+  "growth": { "title": "Tumbuh" },
+  "settings": {
+    "title": "Setelan",
+    "profile": "Profil",
+    "name": "Nama",
+    "assistantName": "Nama asisten",
+    "language": "Bahasa",
+    "theme": "Tampilan",
+    "currency": "Mata uang",
+    "modules": "Modul",
+    "ai": "Koneksi AI",
+    "removeKey": "Hapus kunci",
+    "keySaved": "Kunci tersimpan"
+  },
+  "categories": {
+    "food": "Makan & minum",
+    "transport": "Transportasi",
+    "shopping": "Belanja",
+    "bills": "Tagihan",
+    "entertainment": "Hiburan",
+    "health": "Kesehatan",
+    "education": "Pendidikan",
+    "subscription": "Langganan",
+    "fees": "Biaya admin",
+    "charity": "Sosial",
+    "other_expense": "Lainnya",
+    "salary": "Gaji",
+    "freelance": "Freelance",
+    "gifts": "Hadiah",
+    "other_income": "Pemasukan lain"
+  }
+}
