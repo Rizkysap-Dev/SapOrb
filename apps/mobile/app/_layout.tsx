@@ -87,6 +87,8 @@ function RootNavigator() {
               <Stack.Screen name="sync" options={{ presentation: "modal" }} />
               <Stack.Screen name="agent" options={{ presentation: "modal" }} />
               <Stack.Screen name="ai-settings" options={{ presentation: "modal" }} />
+              <Stack.Screen name="voice" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+              <Stack.Screen name="memory" options={{ presentation: "modal" }} />
               <Stack.Screen name="agenda-item" options={{ presentation: "modal" }} />
               <Stack.Screen name="templates" options={{ presentation: "modal" }} />
               <Stack.Screen name="plan" options={{ presentation: "modal" }} />

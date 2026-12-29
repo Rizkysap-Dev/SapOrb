@@ -15,6 +15,7 @@ import {
   chatSessions,
   ledgerEntries,
   legacyImports,
+  memories,
   profiles,
 } from "../db/schema";
 import { entityTables } from "../sync/entities";
@@ -110,6 +111,9 @@ export async function replaceAll(ctx: WriteContext, data: BackupData): Promise<v
   await insertAll(ctx, chatMessages, data.chatMessages);
   await trackAll(ctx, "chat_session", data.chatSessions);
   await trackAll(ctx, "chat_message", data.chatMessages);
+  await ctx.tx.delete(memories);
+  await insertAll(ctx, memories, data.memories);
+  await trackAll(ctx, "memory", data.memories);
   const growth = Object.entries(GROWTH_TABLES) as [keyof typeof GROWTH_TABLES, SyncEntity][];
   for (const [, entity] of [...growth].reverse()) await ctx.tx.delete(entityTables[entity]);
   for (const [key, entity] of growth) {

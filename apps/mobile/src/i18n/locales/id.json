@@ -699,7 +699,9 @@
       "update_bill": "Perbarui tagihan",
       "delete_bill": "Hapus tagihan",
       "pay_bill": "Bayar tagihan",
-      "skip_bill": "Lewati tagihan"
+      "skip_bill": "Lewati tagihan",
+      "save_memory": "Simpan memori",
+      "delete_memory": "Hapus memori"
     }
   },
   "plans": {
@@ -1039,5 +1041,61 @@
       "investments": "Investasi",
       "lent": "Piutang"
     }
+  },
+  "voice": {
+    "title": "Studio Suara",
+    "close": "Tutup",
+    "orbHint": "Tahan untuk membuka Studio Suara",
+    "phases": {
+      "idle": "Siap",
+      "listening": "Mendengarkan…",
+      "thinking": "Memproses…",
+      "speaking": "Berbicara"
+    },
+    "hints": {
+      "idle": "Ketuk gelombang untuk bicara",
+      "listening": "Kirim saat diam • Ketuk untuk kirim",
+      "thinking": "Ketuk gelombang untuk berhenti",
+      "speaking": "Ketuk gelombang untuk memotong"
+    },
+    "greeting": "Halo {{name}},",
+    "prompt": "Ada yang bisa dibantu?",
+    "holdSpeak": "Tahan dan bicara…",
+    "thinking": "{{name}} sedang berpikir…",
+    "hold": "Tahan",
+    "release": "Lepas untuk kirim",
+    "auto": "Auto",
+    "manual": "Manual",
+    "handsFree": "Percakapan tanpa sentuh",
+    "speakReplies": "Bacakan balasan",
+    "thread": "Riwayat ({{count}})",
+    "you": "Anda",
+    "done": "Sudah selesai.",
+    "noReply": "Saya belum punya jawaban. Bisa diulangi?",
+    "confirmHint": "Ucapkan konfirmasi untuk lanjut atau batal untuk menghentikan.",
+    "dictate": "Diktekan pesan",
+    "stopDictation": "Hentikan dikte",
+    "problems": {
+      "permission": "Izinkan mikrofon dan pengenalan suara di Pengaturan untuk memakai suara.",
+      "unavailable": "Pengenalan suara tidak tersedia di perangkat ini.",
+      "language": "Pengenalan suara di perangkat ini tidak mendukung bahasa ini.",
+      "network": "Pengenalan suara membutuhkan koneksi internet.",
+      "failed": "Tidak bisa mulai mendengarkan. Coba lagi."
+    },
+    "memory": "Memori",
+    "memoryDetail": "Fakta dan preferensi yang diingat asisten",
+    "memoryBody": "{{name}} memakai fakta ini di setiap obrolan dan percakapan suara. Fakta ini dikirim ke penyedia AI Anda di setiap permintaan.",
+    "teach": "Ajarkan hal baru",
+    "topic": "Topik, mis. Target tabungan",
+    "fact": "Fakta atau aturan untuk diingat",
+    "remember": "Ingat",
+    "memories": "Memori tersimpan ({{count}})",
+    "editMemory": "Ubah memori ini",
+    "results": {
+      "confirm": "Sudah dikonfirmasi.",
+      "cancel": "Dibatalkan.",
+      "undo": "Perubahan barusan sudah saya urungkan."
+    },
+    "holdHint": "Tekan dan tahan selama Anda berbicara"
   }
 }

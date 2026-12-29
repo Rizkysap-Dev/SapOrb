@@ -8,6 +8,7 @@ import {
   focusSessions,
   learningModules,
   ledgerEntries,
+  memories,
   missionSteps,
   missions,
   notes,
@@ -162,6 +163,11 @@ export const listGrowthNames = defineRead({
       .from(bills)
       .where(inArray(bills.id, ids));
     for (const row of billRows) names[row.id] = row.title;
+    const memoryRows = await ctx.db
+      .select({ id: memories.id, title: memories.topic })
+      .from(memories)
+      .where(inArray(memories.id, ids));
+    for (const row of memoryRows) names[row.id] = row.title;
     return names;
   },
 });

@@ -37,3 +37,7 @@ All notable changes to SapOrb are documented here. The format follows [Keep a Ch
 - Debt tracking for money lent and borrowed.
 - Weekly, monthly, and yearly recurring bills with reminders and automatic recording.
 - Cash flow forecast that includes upcoming bills, and a net worth breakdown.
+- Voice Studio for spoken conversations with the assistant, with spoken replies and hands-free listening.
+- Spoken confirmation, cancellation, and undo for assistant actions.
+- Dictation in the assistant chat.
+- Assistant memory for facts and preferences the user wants remembered.

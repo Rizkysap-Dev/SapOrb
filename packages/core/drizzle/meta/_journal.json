@@ -43,6 +43,13 @@
       "when": 1798560710175,
       "tag": "0005_advanced_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798561893049,
+      "tag": "0006_memories",
+      "breakpoints": true
     }
   ]
 }

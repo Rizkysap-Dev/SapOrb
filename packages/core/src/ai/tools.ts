@@ -21,6 +21,7 @@ export function actionSchema(action: AnyAction): Record<string, unknown> {
 export function assistantCaller(profile: Profile, settings: AssistantSettings): Caller {
   return {
     actor: "assistant",
+    assistant: true,
     can: (scope, access) => {
       if (scope === "profile") return access === "read";
       if (!profile.modules.includes(scope)) return false;
@@ -36,7 +37,10 @@ export function assistantActions(runner: ActionRunner, caller: Caller): Map<stri
       .list()
       .filter(
         (action) =>
-          !action.localOnly && action.scope !== "profile" && caller.can?.(action.scope, action.access),
+          !action.localOnly &&
+          (action.assistantOnly
+            ? caller.assistant === true
+            : action.scope !== "profile" && caller.can?.(action.scope, action.access)),
       )
       .map((action) => [actionToolName(action), action]),
   );

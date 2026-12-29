@@ -61,7 +61,7 @@ export function describeActivity(
   if (!activity.input || typeof activity.input !== "object") return "";
   const input = activity.input as Record<string, unknown>;
   const parts: string[] = [];
-  for (const key of ["name", "title", "merchant", "date"]) {
+  for (const key of ["name", "title", "topic", "merchant", "date"]) {
     if (typeof input[key] === "string" && input[key]) parts.push(input[key] as string);
   }
   for (const key of ["amount", "monthlyLimit", "openingBalance", "balance", "targetAmount", "value"]) {

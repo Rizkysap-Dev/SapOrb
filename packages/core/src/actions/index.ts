@@ -9,6 +9,7 @@ import * as finance from "./finance";
 import * as goals from "./goals";
 import * as growth from "./growth";
 import * as learning from "./learning";
+import * as memory from "./memory";
 import * as notes from "./notes";
 import * as planning from "./planning";
 import * as profile from "./profile";
@@ -25,6 +26,7 @@ export * from "./finance";
 export * from "./goals";
 export * from "./growth";
 export * from "./learning";
+export * from "./memory";
 export * from "./notes";
 export * from "./planning";
 export * from "./profile";
@@ -44,6 +46,7 @@ export const actions: readonly AnyAction[] = [
   ...Object.values(learning),
   ...Object.values(notes),
   ...Object.values(planning),
+  ...Object.values(memory),
   ...Object.values(device),
   ...Object.values(backup),
   ...Object.values(chat),

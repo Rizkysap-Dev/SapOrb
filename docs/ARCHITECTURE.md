@@ -23,7 +23,7 @@ Each platform provides a `SqlDriver`. The mobile app uses expo-sqlite with SQLCi
 
 An action declares a name, a scope, an access level, and a Zod input schema. `ActionRunner` checks permissions, validates input, and runs writes inside a serialized transaction. Writes record changed entities in `change_log`, and an optional request ID makes them idempotent.
 
-The in-app assistant, voice, and MCP will all call the same actions.
+The in-app assistant, voice, and MCP all call the same actions. Actions marked `localOnly` are available only to the app, and actions marked `assistantOnly` are also available to the in-app assistant.
 
 ## Ledger
 
@@ -59,13 +59,17 @@ The SapDevNexus importer converts finance records into the ledger and growth rec
 
 `apps/sync-server` keeps one copy of the user's data in a SQLite-backed Durable Object, which supports the interactive transactions that `ActionRunner` needs. Devices pair with a single-use code and receive their own token. `SyncClient` in `@saporb/core` pushes records listed in `change_log` and pulls records changed on the server.
 
-The MCP endpoint at `/mcp` exposes every shared action that is not `localOnly`. Agent tokens carry per-module permissions. Agent writes are recorded with their previous state so they can be undone. See [SYNC.md](SYNC.md) for setup.
+The MCP endpoint at `/mcp` exposes every shared action that is neither `localOnly` nor `assistantOnly`. Agent tokens carry per-module permissions. Agent writes are recorded with their previous state so they can be undone. See [SYNC.md](SYNC.md) for setup.
 
 ## Assistant
 
 `AssistantEngine` in `@saporb/core` runs every chat. It sends the conversation and the allowed shared actions to an `AiClient`, executes the tools the model calls, and streams the reply. Destructive or bulk changes wait for confirmation, and applied changes keep the data needed to undo them.
 
 Each provider adapter in `packages/core/src/ai/providers.ts` implements `AiClient`. Chats are stored in `chat_sessions` and `chat_messages` and are included in backups and sync. Attached images are sent to the provider and are not stored.
+
+Voice Studio in `apps/mobile/src/features/voice` uses the same chat flow. Speech recognition and speech output come from the device through expo-speech-recognition and expo-speech. A voice turn asks `AssistantEngine` for short spoken replies, and short commands such as "confirm" and "undo" act on the previous turn without another model request.
+
+`memories` stores facts the user asked the assistant to remember. They are included in each assistant request, in backups, and in sync.
 
 ## Migrations
 

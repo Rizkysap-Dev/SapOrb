@@ -30,8 +30,7 @@
         "expo-camera",
         {
           "cameraPermission": "SapOrb uses the camera to scan receipts and pairing codes.",
-          "microphonePermission": false,
-          "recordAudioAndroid": false
+          "microphonePermission": "SapOrb uses the microphone for voice commands and dictation."
         }
       ],
       [
@@ -39,11 +38,18 @@
         {
           "photosPermission": "SapOrb uses your photos to scan receipts.",
           "cameraPermission": "SapOrb uses the camera to scan receipts and pairing codes.",
-          "microphonePermission": false
+          "microphonePermission": "SapOrb uses the microphone for voice commands and dictation."
         }
       ],
       ["expo-local-authentication", { "faceIDPermission": "SapOrb uses Face ID to unlock the app." }],
       ["expo-notifications", { "enableRemoteNotifications": false, "color": "#C7F241" }],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "SapOrb uses the microphone for voice commands and dictation.",
+          "speechRecognitionPermission": "SapOrb uses speech recognition to turn your voice into text."
+        }
+      ],
       ["expo-sqlite", { "useSQLCipher": true }],
       [
         "expo-splash-screen",

@@ -52,3 +52,10 @@ export const assistantSettingsSchema = z.object({
   instructions: z.string().max(2000).default(""),
 });
 export type AssistantSettings = z.infer<typeof assistantSettingsSchema>;
+
+/** A fact the assistant remembers about the user. */
+export const memorySchema = syncFieldsSchema.extend({
+  topic: z.string().trim().min(1).max(80),
+  content: z.string().trim().min(1).max(1000),
+});
+export type Memory = z.infer<typeof memorySchema>;

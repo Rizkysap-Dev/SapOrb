@@ -699,7 +699,9 @@
       "update_bill": "Update bill",
       "delete_bill": "Delete bill",
       "pay_bill": "Pay bill",
-      "skip_bill": "Skip bill"
+      "skip_bill": "Skip bill",
+      "save_memory": "Save memory",
+      "delete_memory": "Delete memory"
     }
   },
   "plans": {
@@ -1039,5 +1041,61 @@
       "investments": "Invest",
       "lent": "Lent"
     }
+  },
+  "voice": {
+    "title": "Voice Studio",
+    "close": "Close",
+    "orbHint": "Hold to open Voice Studio",
+    "phases": {
+      "idle": "Ready",
+      "listening": "Listening…",
+      "thinking": "Thinking…",
+      "speaking": "Speaking"
+    },
+    "hints": {
+      "idle": "Tap the wave to speak",
+      "listening": "Sends when you pause • Tap to send",
+      "thinking": "Tap the wave to stop",
+      "speaking": "Tap the wave to interrupt"
+    },
+    "greeting": "Hey {{name}},",
+    "prompt": "How can I help you?",
+    "holdSpeak": "Hold and speak…",
+    "thinking": "{{name}} is thinking…",
+    "hold": "Hold",
+    "release": "Release to send",
+    "auto": "Auto",
+    "manual": "Manual",
+    "handsFree": "Hands-free conversation",
+    "speakReplies": "Read replies aloud",
+    "thread": "Thread ({{count}})",
+    "you": "You",
+    "done": "Done.",
+    "noReply": "I don't have an answer for that. Could you say it again?",
+    "confirmHint": "Say confirm to go ahead or cancel to stop.",
+    "dictate": "Dictate a message",
+    "stopDictation": "Stop dictation",
+    "problems": {
+      "permission": "Allow microphone and speech recognition in Settings to use voice.",
+      "unavailable": "Speech recognition isn't available on this device.",
+      "language": "Speech recognition doesn't support this language on this device.",
+      "network": "Speech recognition needs an internet connection.",
+      "failed": "Couldn't start listening. Please try again."
+    },
+    "memory": "Memory",
+    "memoryDetail": "Facts and preferences your assistant remembers",
+    "memoryBody": "{{name}} uses these facts in every chat and voice conversation. They're sent to your AI provider with each request.",
+    "teach": "Teach something new",
+    "topic": "Topic, e.g. Coffee preference",
+    "fact": "Fact or rule to remember",
+    "remember": "Remember",
+    "memories": "Saved memories ({{count}})",
+    "editMemory": "Edit this memory",
+    "results": {
+      "confirm": "Confirmed.",
+      "cancel": "Cancelled.",
+      "undo": "I undid the last change."
+    },
+    "holdHint": "Press and hold while you speak"
   }
 }

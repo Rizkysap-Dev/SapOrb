@@ -78,7 +78,7 @@ export function Markdown({ source }: { source: string }) {
 
 type Decision = "confirm" | "cancel" | "undo";
 
-function ActionCard({
+export function ActionCard({
   action,
   data,
   onDecide,

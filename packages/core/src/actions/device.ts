@@ -10,6 +10,8 @@ const keySchema = z.enum([
   "focus_durations",
   "daily_briefing",
   "daily_reminder",
+  "voice_settings",
+  "voice_chat",
 ]);
 
 export const getDeviceSetting = defineRead({

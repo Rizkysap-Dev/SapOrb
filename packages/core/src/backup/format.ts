@@ -46,6 +46,7 @@ export function validateBackupData(data: BackupData): void {
   index(data.legacyImports, "legacy import");
   const sessions = index(data.chatSessions, "chat");
   index(data.chatMessages, "message");
+  index(data.memories, "memory");
   for (const message of data.chatMessages) {
     if (!sessions.has(message.sessionId)) fail(`Message ${message.id} refers to a missing chat`);
   }
