@@ -36,6 +36,13 @@
       "when": 1798559467713,
       "tag": "0004_growth",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798560710175,
+      "tag": "0005_advanced_finance",
+      "breakpoints": true
     }
   ]
 }

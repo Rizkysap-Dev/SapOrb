@@ -3,7 +3,10 @@ import { chatMessageSchema, chatSessionSchema } from "./assistant";
 import { legacyImportSchema } from "./backup";
 import { idSchema, permissionLevelSchema, timestampSchema } from "./common";
 import {
+  accountDetailSchema,
   accountSchema,
+  billPaymentSchema,
+  billSchema,
   budgetSchema,
   categoryLimitSchema,
   categorySchema,
@@ -32,6 +35,9 @@ export const SYNC_ENTITIES = [
   "ledger_entry",
   "budget",
   "category_limit",
+  "account_detail",
+  "bill",
+  "bill_payment",
   "legacy_import",
   "chat_session",
   "chat_message",
@@ -55,6 +61,9 @@ export const entitySchemas = {
   ledger_entry: ledgerEntrySchema,
   budget: budgetSchema,
   category_limit: categoryLimitSchema,
+  account_detail: accountDetailSchema,
+  bill: billSchema,
+  bill_payment: billPaymentSchema,
   legacy_import: legacyImportSchema,
   chat_session: chatSessionSchema,
   chat_message: chatMessageSchema,

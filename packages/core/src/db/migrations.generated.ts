@@ -59,4 +59,13 @@ export const migrations: { tag: string; statements: string[] }[] = [
       "CREATE INDEX `xp_events_date_idx` ON `xp_events` (`date`);",
     ],
   },
+  {
+    tag: "0005_advanced_finance",
+    statements: [
+      "CREATE TABLE `account_details` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`target_amount` integer,\n\t`deadline` text,\n\t`note` text DEFAULT '' NOT NULL,\n\t`sweep_to_id` text,\n\t`sweep_every` text,\n\t`last_sweep` text,\n\t`basis` integer,\n\t`basis_at` integer,\n\tFOREIGN KEY (`id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`sweep_to_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action\n);",
+      "CREATE TABLE `bill_payments` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`bill_id` text NOT NULL,\n\t`due_date` text NOT NULL,\n\tFOREIGN KEY (`id`) REFERENCES `ledger_entries`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`bill_id`) REFERENCES `bills`(`id`) ON UPDATE no action ON DELETE no action\n);",
+      "CREATE INDEX `bill_payments_bill_idx` ON `bill_payments` (`bill_id`);",
+      "CREATE TABLE `bills` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`name` text NOT NULL,\n\t`amount` integer NOT NULL,\n\t`currency` text NOT NULL,\n\t`account_id` text NOT NULL,\n\t`category_id` text,\n\t`frequency` text NOT NULL,\n\t`anchor_date` text NOT NULL,\n\t`next_due` text NOT NULL,\n\t`auto_pay` integer DEFAULT false NOT NULL,\n\t`remind` integer DEFAULT true NOT NULL,\n\t`active` integer DEFAULT true NOT NULL,\n\tFOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action\n);",
+    ],
+  },
 ];

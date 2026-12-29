@@ -1,7 +1,17 @@
 import type { LedgerEntry } from "@saporb/contracts";
 import { addDays, addMonths, calendarDay, daysInMonth, startOfDay } from "./calendar";
 
-export type FlowEntry = Pick<LedgerEntry, "kind" | "amount" | "occurredAt" | "categoryId">;
+export type FlowEntry = Pick<LedgerEntry, "kind" | "amount" | "occurredAt" | "categoryId"> & {
+  /** Whether the entry paid a recurring bill. */
+  bill?: boolean;
+};
+
+export interface BillForecast {
+  /** Bills still due this month, including overdue ones. */
+  upcoming: number;
+  /** Average monthly cost of all active bills. */
+  monthly: number;
+}
 
 export const CHART_PERIODS = ["week", "month", "year"] as const;
 export type ChartPeriod = (typeof CHART_PERIODS)[number];
@@ -71,6 +81,7 @@ export interface Forecast {
   /** Null when there is no spending to project from. */
   runwayDays: number | null;
   projectedExpense: number;
+  upcomingBills: number;
   budgetLimit: number | null;
   status: ForecastStatus;
 }
@@ -81,6 +92,7 @@ export function forecastCashFlow(
   budgetLimit: number | null,
   now: number,
   timeZone: string,
+  bills: BillForecast = { upcoming: 0, monthly: 0 },
 ): Forecast {
   const today = calendarDay(now, timeZone);
   const monthStart = startOfDay({ ...today, day: 1 }, timeZone);
@@ -89,16 +101,19 @@ export function forecastCashFlow(
 
   const monthlyIncome = sumFlow(entries, "income", monthStart, tomorrow);
   const monthlyExpense = sumFlow(entries, "expense", monthStart, tomorrow);
-  const monthRate = monthlyExpense / today.day;
-  const rollingRate = sumFlow(entries, "expense", thirtyDaysAgo, tomorrow) / 30;
+  // Bill payments are projected from their schedule instead of the daily rate.
+  const variable = entries.filter((entry) => !entry.bill);
+  const monthRate = sumFlow(variable, "expense", monthStart, tomorrow) / today.day;
+  const rollingRate = sumFlow(variable, "expense", thirtyDaysAgo, tomorrow) / 30;
 
   let rate = monthRate > 0 ? monthRate : rollingRate;
   if (today.day < 5 && rollingRate > 0) rate = (monthRate + rollingRate) / 2;
 
   const remainingDays = daysInMonth(today) - today.day;
-  const remainingExpense = rate * remainingDays;
+  const remainingExpense = rate * remainingDays + bills.upcoming;
   const projectedExpense = Math.round(monthlyExpense + remainingExpense);
-  const runwayDays = rate > 0 ? Math.max(0, Math.min(999, Math.floor(liquid / rate))) : null;
+  const burn = rate + bills.monthly / 30;
+  const runwayDays = burn > 0 ? Math.max(0, Math.min(999, Math.floor(liquid / burn))) : null;
 
   let status: ForecastStatus = "safe";
   if (runwayDays !== null && (runwayDays < 14 || liquid < remainingExpense)) status = "critical";
@@ -113,9 +128,10 @@ export function forecastCashFlow(
   return {
     monthlyIncome,
     monthlyExpense,
-    dailyBurn: Math.round(rate),
+    dailyBurn: Math.round(burn),
     runwayDays,
     projectedExpense,
+    upcomingBills: bills.upcoming,
     budgetLimit,
     status,
   };

@@ -1,22 +1,26 @@
-import { and, gte, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import { z } from "zod";
 import type { Orm } from "../db/database";
-import { accounts, budgets, categoryLimits, ledgerEntries } from "../db/schema";
-import { addDays, calendarDay, monthRange, startOfDay } from "../finance/calendar";
+import { accounts, billPayments, bills, budgets, categoryLimits, ledgerEntries } from "../db/schema";
+import { monthlyEquivalent, occurrencesUntil } from "../finance/assets";
+import { addDays, calendarDay, daysInMonth, monthRange, startOfDay } from "../finance/calendar";
 import { summarize } from "../finance/ledger";
 import { CHART_PERIODS, chartBuckets, forecastCashFlow, spendingByCategory } from "../finance/reports";
+import { formatDateKey } from "../growth/calendar";
 import { loadBalances, requireProfile } from "./helpers";
 import { defineRead } from "./registry";
 
-function flowBetween(db: Orm, start: number, end: number) {
-  return db
+async function flowBetween(db: Orm, start: number, end: number) {
+  const rows = await db
     .select({
+      billId: billPayments.billId,
       kind: ledgerEntries.kind,
       amount: ledgerEntries.amount,
       occurredAt: ledgerEntries.occurredAt,
       categoryId: ledgerEntries.categoryId,
     })
     .from(ledgerEntries)
+    .leftJoin(billPayments, eq(billPayments.id, ledgerEntries.id))
     .where(
       and(
         isNull(ledgerEntries.deletedAt),
@@ -26,6 +30,7 @@ function flowBetween(db: Orm, start: number, end: number) {
       ),
     )
     .all();
+  return rows.map(({ billId, ...row }) => ({ ...row, bill: billId !== null }));
 }
 
 export const getOverview = defineRead({
@@ -50,6 +55,20 @@ export const getOverview = defineRead({
     const spending = spendingByCategory(flow, month.start, month.end);
     const spentBy = new Map(spending.map((item) => [item.categoryId, item.amount]));
 
+    const today = calendarDay(now, profile.timeZone);
+    const monthEnd = formatDateKey({ ...today, day: daysInMonth(today) });
+    const recurring = await ctx.db
+      .select()
+      .from(bills)
+      .where(and(isNull(bills.deletedAt), eq(bills.active, true)));
+    const billForecast = {
+      upcoming: recurring.reduce(
+        (sum, bill) => sum + occurrencesUntil(bill, monthEnd).length * bill.amount,
+        0,
+      ),
+      monthly: recurring.reduce((sum, bill) => sum + monthlyEquivalent(bill), 0),
+    };
+
     return {
       ...summary,
       forecast: forecastCashFlow(
@@ -58,6 +77,7 @@ export const getOverview = defineRead({
         activeBudget?.monthlyLimit ?? null,
         now,
         profile.timeZone,
+        billForecast,
       ),
       activeBudget,
       spending,

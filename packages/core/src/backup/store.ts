@@ -2,8 +2,11 @@ import type { BackupData, SyncEntity } from "@saporb/contracts";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { WriteContext } from "../actions/registry";
 import {
+  accountDetails,
   accounts,
   actionLog,
+  billPayments,
+  bills,
   budgets,
   categories,
   categoryLimits,
@@ -49,11 +52,22 @@ export const GROWTH_TABLES = {
 
 type FinanceData = Pick<
   BackupData,
-  "accounts" | "categories" | "ledgerEntries" | "budgets" | "categoryLimits" | "legacyImports"
+  | "accounts"
+  | "categories"
+  | "ledgerEntries"
+  | "budgets"
+  | "categoryLimits"
+  | "accountDetails"
+  | "bills"
+  | "billPayments"
+  | "legacyImports"
 >;
 
 /** Replaces all finance records. */
 export async function replaceFinance(ctx: WriteContext, data: FinanceData): Promise<void> {
+  await ctx.tx.delete(billPayments);
+  await ctx.tx.delete(bills);
+  await ctx.tx.delete(accountDetails);
   await ctx.tx.delete(legacyImports);
   await ctx.tx.delete(categoryLimits);
   await ctx.tx.delete(ledgerEntries);
@@ -66,6 +80,9 @@ export async function replaceFinance(ctx: WriteContext, data: FinanceData): Prom
   await insertAll(ctx, ledgerEntries, data.ledgerEntries);
   await insertAll(ctx, budgets, data.budgets);
   await insertAll(ctx, categoryLimits, data.categoryLimits);
+  await insertAll(ctx, accountDetails, data.accountDetails);
+  await insertAll(ctx, bills, data.bills);
+  await insertAll(ctx, billPayments, data.billPayments);
   await insertAll(ctx, legacyImports, data.legacyImports);
 
   await trackAll(ctx, "account", data.accounts);
@@ -73,6 +90,9 @@ export async function replaceFinance(ctx: WriteContext, data: FinanceData): Prom
   await trackAll(ctx, "ledger_entry", data.ledgerEntries);
   await trackAll(ctx, "budget", data.budgets);
   await trackAll(ctx, "category_limit", data.categoryLimits);
+  await trackAll(ctx, "account_detail", data.accountDetails);
+  await trackAll(ctx, "bill", data.bills);
+  await trackAll(ctx, "bill_payment", data.billPayments);
   await trackAll(ctx, "legacy_import", data.legacyImports);
 }
 

@@ -7,6 +7,7 @@ import {
   getDeviceSetting,
   getProfile,
   type LockConfig,
+  migrateLegacyFinance,
   migrateLegacyGrowth,
   setDeviceSetting,
   updateProfile,
@@ -86,7 +87,10 @@ export function AppProvider({
           loaded && loaded.timeZone !== timeZone
             ? await actions.execute(updateProfile, { timeZone })
             : loaded;
-        if (current) await actions.execute(migrateLegacyGrowth, {}).catch(console.error);
+        if (current) {
+          await actions.execute(migrateLegacyFinance, {}).catch(console.error);
+          await actions.execute(migrateLegacyGrowth, {}).catch(console.error);
+        }
         if (!active) return;
         setLanguage(current?.language ?? fallbackLanguage);
         setRunner(actions);
@@ -142,6 +146,7 @@ export function AppProvider({
       replaceProfile: async (next) => {
         const { timeZone } = deviceDefaults();
         const current = next.timeZone === timeZone ? next : await run(updateProfile, { timeZone });
+        await run(migrateLegacyFinance, {}).catch(console.error);
         await run(migrateLegacyGrowth, {}).catch(console.error);
         setLanguage(current.language);
         setProfile(current);

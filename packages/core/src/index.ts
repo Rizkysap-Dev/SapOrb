@@ -10,6 +10,7 @@ export * from "./backup/format";
 export * from "./backup/prototype";
 export * from "./db/database";
 export * as schema from "./db/schema";
+export * from "./finance/assets";
 export * from "./finance/calendar";
 export * from "./finance/defaults";
 export * from "./finance/ledger";

@@ -9,8 +9,11 @@ import { eq, inArray } from "drizzle-orm";
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Orm, Transaction } from "../db/database";
 import {
+  accountDetails,
   accounts,
   agendaItems,
+  billPayments,
+  bills,
   budgets,
   categories,
   categoryLimits,
@@ -40,6 +43,9 @@ export const entityTables = {
   ledger_entry: ledgerEntries,
   budget: budgets,
   category_limit: categoryLimits,
+  account_detail: accountDetails,
+  bill: bills,
+  bill_payment: billPayments,
   legacy_import: legacyImports,
   chat_session: chatSessions,
   chat_message: chatMessages,

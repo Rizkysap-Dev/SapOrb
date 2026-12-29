@@ -4,6 +4,7 @@ import { z } from "zod";
 import { importLegacyGrowth } from "../backup/legacyGrowth";
 import {
   agendaItems,
+  bills,
   focusSessions,
   learningModules,
   ledgerEntries,
@@ -156,6 +157,11 @@ export const listGrowthNames = defineRead({
       .from(subjects)
       .where(inArray(subjects.id, ids));
     for (const row of rows) names[row.id] = row.title;
+    const billRows = await ctx.db
+      .select({ id: bills.id, title: bills.name })
+      .from(bills)
+      .where(inArray(bills.id, ids));
+    for (const row of billRows) names[row.id] = row.title;
     return names;
   },
 });

@@ -34,11 +34,15 @@ import { spacing } from "../../theme/tokens";
 import { Button, Card, Chip, Label, tap } from "../../ui/components";
 import { EmptyState, IconButton, ProgressBar, SubTabs } from "../../ui/controls";
 import { Money, useMoney } from "../../ui/Money";
+import { type AssetMode, AssetModeToggle, AssetsTab } from "./AssetsTab";
+import { BillsPreview } from "./BillsScreen";
 import { ForecastCard, SpendingChart } from "./Charts";
+import { DebtsLink } from "./DebtsScreen";
 import { EntryRow } from "./EntryRow";
 import { type FinanceData, useCategoryName, useFinanceData, useSubmit } from "./hooks";
 
-export type FinanceTab = "summary" | "cashflow" | "budgets";
+export const FINANCE_TABS = ["summary", "cashflow", "budgets", "assets"] as const;
+export type FinanceTab = (typeof FINANCE_TABS)[number];
 
 export function FinanceScreen({ initialTab, request }: { initialTab?: FinanceTab; request?: string }) {
   const { t } = useTranslation();
@@ -47,6 +51,7 @@ export function FinanceScreen({ initialTab, request }: { initialTab?: FinanceTab
   const money = useMoney();
   const data = useFinanceData();
   const [tab, setTab] = useState<FinanceTab>(initialTab ?? "summary");
+  const [mode, setMode] = useState<AssetMode>("savings");
   const [seen, setSeen] = useState(request);
   if (request !== seen) {
     setSeen(request);
@@ -66,7 +71,9 @@ export function FinanceScreen({ initialTab, request }: { initialTab?: FinanceTab
             onPress={() => void money.toggleHidden()}
           />
         )}
-        {tab === "budgets" ? (
+        {tab === "assets" ? (
+          <AssetModeToggle value={mode} onChange={setMode} />
+        ) : tab === "budgets" ? (
           <IconButton icon={Plus} label={t("finance.newBudget")} onPress={() => router.push("/budget")} />
         ) : (
           <IconButton
@@ -81,7 +88,7 @@ export function FinanceScreen({ initialTab, request }: { initialTab?: FinanceTab
         <SubTabs
           value={tab}
           onChange={setTab}
-          options={(["summary", "cashflow", "budgets"] as const).map((value) => ({
+          options={FINANCE_TABS.map((value) => ({
             value,
             label: t(`finance.tabs.${value}`),
           }))}
@@ -99,6 +106,7 @@ export function FinanceScreen({ initialTab, request }: { initialTab?: FinanceTab
         {tab === "summary" && <SummaryTab data={data} />}
         {tab === "cashflow" && <CashflowTab data={data} />}
         {tab === "budgets" && <BudgetsTab data={data} />}
+        {tab === "assets" && <AssetsTab mode={mode} />}
       </ScrollView>
     </View>
   );
@@ -116,7 +124,6 @@ function SummaryTab({ data }: { data: FinanceData }) {
   const palette = [colors.accentIndigo, colors.accentMint, colors.accentLime, colors.accentCoral];
   const cardWidth = Math.max(112, (width - 56) / 3);
   const runway = overview?.forecast.runwayDays;
-  const otherAccounts = data.accounts.filter((account) => account.kind !== "wallet" && !account.archived);
 
   return (
     <>
@@ -233,29 +240,10 @@ function SummaryTab({ data }: { data: FinanceData }) {
         </Pressable>
       </ScrollView>
 
+      <DebtsLink />
+
       {chart && <SpendingChart buckets={chart} period={period} />}
       {overview && <ForecastCard forecast={overview.forecast} />}
-
-      {otherAccounts.length > 0 && (
-        <Card>
-          <Label weight="700">{t("finance.otherAccounts")}</Label>
-          {otherAccounts.map((account) => (
-            <View key={account.id} style={styles.between}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Label weight="600" numberOfLines={1}>
-                  {account.name}
-                </Label>
-                <Label tone="secondary" size={11}>
-                  {t(`accountKinds.${account.kind}`)}
-                </Label>
-              </View>
-              <Label weight="600" style={{ fontVariant: ["tabular-nums"] }}>
-                {money.masked(account.balance)}
-              </Label>
-            </View>
-          ))}
-        </Card>
-      )}
 
       <Pressable accessibilityRole="button" onPress={() => router.push("/categories")}>
         <Card style={styles.link}>
@@ -504,6 +492,8 @@ function BudgetsTab({ data }: { data: FinanceData }) {
           );
         })
       )}
+
+      <BillsPreview />
 
       {overview.spending.length > 0 && (
         <>

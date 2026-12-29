@@ -141,6 +141,12 @@ const CATEGORY_KEYS: Record<string, string> = {
 
 const OTHER_CATEGORIES = new Set(["", "others", "other", "lainnya"]);
 
+/** The built-in category key for a prototype category name. */
+export function legacyCategoryKey(name: string): string | undefined {
+  const normalized = name.trim().toLowerCase();
+  return OTHER_CATEGORIES.has(normalized) ? "other_expense" : CATEGORY_KEYS[normalized];
+}
+
 const VAULT_TYPES: Record<string, "monthly" | "yearly" | "permanent"> = {
   bulanan: "monthly",
   tahunan: "yearly",
@@ -232,10 +238,7 @@ export function summarizePrototype(backup: PrototypeBackup): PrototypeSummary {
     entries: backup.transactions.length,
     budgets: backup.budgetProfiles.length,
     growth: countSections(record, GROWTH_SECTIONS),
-    preserved: countSections(
-      record,
-      LEGACY_SECTIONS.filter((section) => section !== "chatSessions" && !GROWTH_SECTIONS.includes(section)),
-    ),
+    preserved: countSections(record, ["projects"]),
   };
 }
 

@@ -2,7 +2,10 @@ import { z } from "zod";
 import { chatMessageSchema, chatSessionSchema } from "./assistant";
 import { idSchema, syncFieldsSchema, timestampSchema } from "./common";
 import {
+  accountDetailSchema,
   accountSchema,
+  billPaymentSchema,
+  billSchema,
   budgetSchema,
   categoryLimitSchema,
   categorySchema,
@@ -41,6 +44,9 @@ export const backupDataSchema = z.object({
   ledgerEntries: z.array(ledgerEntrySchema),
   budgets: z.array(budgetSchema),
   categoryLimits: z.array(categoryLimitSchema),
+  accountDetails: z.array(accountDetailSchema).default([]),
+  bills: z.array(billSchema).default([]),
+  billPayments: z.array(billPaymentSchema).default([]),
   legacyImports: z.array(legacyImportSchema).default([]),
   chatSessions: z.array(chatSessionSchema).default([]),
   chatMessages: z.array(chatMessageSchema).default([]),

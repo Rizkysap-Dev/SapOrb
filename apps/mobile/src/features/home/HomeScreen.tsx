@@ -26,6 +26,7 @@ import { Money, useMoney } from "../../ui/Money";
 import { BackupReminder } from "../backup/BackupReminder";
 import { EntryRow } from "../finance/EntryRow";
 import { useFinanceData } from "../finance/hooks";
+import { wealthBreakdown } from "../finance/wealth";
 import { openFocus } from "../growth/components";
 import { growthTabs } from "../growth/helpers";
 import { ApprovalNotice } from "../sync/SyncScreen";
@@ -106,26 +107,20 @@ function FinanceHome() {
   const runway = overview?.forecast.runwayDays;
   const budget = overview?.activeBudget;
 
-  const palette = [colors.accentLime, colors.accentIndigo, colors.accentMint, colors.accentCoral];
-  const positive = data.accounts
-    .filter((account) => !account.archived && account.balance > 0)
-    .sort((a, b) => b.balance - a.balance);
-  const total = positive.reduce((sum, wallet) => sum + wallet.balance, 0);
-  const segments = positive.slice(0, 3).map((wallet, i) => ({
-    key: wallet.id,
-    label: `${wallet.name} ${Math.round((wallet.balance / total) * 100)}%`,
-    value: wallet.balance,
-    color: palette[i] as string,
+  const wealth = wealthBreakdown(data.accounts);
+  const groups = [
+    { key: "investments" as const, color: colors.accentLime },
+    { key: "savings" as const, color: colors.accentIndigo },
+    { key: "cash" as const, color: colors.accentMint },
+    { key: "lent" as const, color: colors.accentCoral },
+  ].filter((group) => wealth[group.key] > 0);
+  const total = groups.reduce((sum, group) => sum + wealth[group.key], 0);
+  const segments = groups.map((group) => ({
+    key: group.key as string,
+    label: `${t(`wealth.short.${group.key}`)} ${Math.round((wealth[group.key] / total) * 100)}%`,
+    value: wealth[group.key],
+    color: group.color,
   }));
-  const rest = positive.slice(3).reduce((sum, wallet) => sum + wallet.balance, 0);
-  if (rest > 0) {
-    segments.push({
-      key: "rest",
-      label: `${t("home.other")} ${Math.round((rest / total) * 100)}%`,
-      value: rest,
-      color: colors.accentCoral,
-    });
-  }
 
   const bars =
     mode === "worth"
@@ -173,9 +168,14 @@ function FinanceHome() {
           </View>
         </View>
         <View style={styles.between}>
-          <View style={{ flex: 1 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint={t("wealth.title")}
+            style={{ flex: 1 }}
+            onPress={() => router.push("/wealth")}
+          >
             <Money amount={mode === "worth" ? (overview?.netWorth ?? 0) : income - expense} size={28} />
-          </View>
+          </Pressable>
           {runway != null && (
             <Pressable
               accessibilityRole="button"

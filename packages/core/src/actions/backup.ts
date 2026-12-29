@@ -13,12 +13,16 @@ import { z } from "zod";
 import { CSV_COLUMNS, entriesToCsv } from "../backup/csv";
 import { validateBackupData } from "../backup/format";
 import { importLegacyChats } from "../backup/legacyChats";
+import { importLegacyFinance } from "../backup/legacyFinance";
 import { importLegacyGrowth } from "../backup/legacyGrowth";
 import { convertPrototype, PROTOTYPE_CURRENCY, parsePrototypeBackup } from "../backup/prototype";
 import { replaceAll, replaceFinance } from "../backup/store";
 import {
+  accountDetails,
   accounts,
   agendaItems,
+  billPayments,
+  bills,
   budgets,
   categories,
   categoryLimits,
@@ -57,6 +61,9 @@ export const exportBackup = defineRead({
       ledgerEntries: await ctx.db.select().from(ledgerEntries),
       budgets: await ctx.db.select().from(budgets),
       categoryLimits: await ctx.db.select().from(categoryLimits),
+      accountDetails: await ctx.db.select().from(accountDetails),
+      bills: await ctx.db.select().from(bills),
+      billPayments: await ctx.db.select().from(billPayments),
       legacyImports: await ctx.db.select().from(legacyImports),
       chatSessions: await ctx.db.select().from(chatSessions),
       chatMessages: await ctx.db.select().from(chatMessages),
@@ -86,6 +93,7 @@ export const restoreBackup = defineWrite({
       throw new ActionError("invalid_input", error instanceof Error ? error.message : String(error));
     }
     await replaceAll(ctx, backup.data);
+    await importLegacyFinance(ctx);
     await importLegacyGrowth(ctx);
     await markReplaced(ctx.tx);
     return backup.data.profile;
@@ -142,6 +150,7 @@ export const importPrototype = defineWrite({
     validateBackupData(data);
     await replaceFinance(ctx, data);
     await importLegacyChats(ctx);
+    await importLegacyFinance(ctx);
     await importLegacyGrowth(ctx);
     await markReplaced(ctx.tx);
     return { profile, skipped: converted.skipped };

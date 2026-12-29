@@ -32,3 +32,8 @@ All notable changes to SapOrb are documented here. The format follows [Keep a Ch
 - AI planners for schedules, learning plans, and missions, plus AI tools for notes.
 - Daily briefing, search across modules, and growth summaries on Home.
 - Growth actions for the assistant and MCP agents.
+- Vaults with a configurable cascade and savings goals.
+- Investments with cost basis, returns, and value history.
+- Debt tracking for money lent and borrowed.
+- Weekly, monthly, and yearly recurring bills with reminders and automatic recording.
+- Cash flow forecast that includes upcoming bills, and a net worth breakdown.

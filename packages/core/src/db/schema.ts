@@ -2,6 +2,7 @@ import {
   ACCOUNT_KINDS,
   ACTIVITY_CATEGORIES,
   type AppModule,
+  BILL_FREQUENCIES,
   CATEGORY_KINDS,
   CHAT_ROLES,
   type ChatAction,
@@ -10,6 +11,7 @@ import {
   MISSION_CATEGORIES,
   NOTE_CATEGORIES,
   STORAGE_MODES,
+  SWEEP_PERIODS,
   THEMES,
   XP_SOURCES,
 } from "@saporb/contracts";
@@ -114,6 +116,53 @@ export const categoryLimits = sqliteTable(
     currency: text("currency").notNull(),
   },
   (table) => [index("category_limits_category_idx").on(table.categoryId)],
+);
+
+export const accountDetails = sqliteTable("account_details", {
+  ...syncColumns(),
+  id: text("id")
+    .primaryKey()
+    .references(() => accounts.id),
+  targetAmount: integer("target_amount"),
+  deadline: text("deadline"),
+  note: text("note").notNull().default(""),
+  sweepToId: text("sweep_to_id").references(() => accounts.id),
+  sweepEvery: text("sweep_every", { enum: SWEEP_PERIODS }),
+  lastSweep: text("last_sweep"),
+  basis: integer("basis"),
+  basisAt: integer("basis_at"),
+});
+
+export const bills = sqliteTable("bills", {
+  ...syncColumns(),
+  name: text("name").notNull(),
+  amount: integer("amount").notNull(),
+  currency: text("currency").notNull(),
+  accountId: text("account_id")
+    .notNull()
+    .references(() => accounts.id),
+  categoryId: text("category_id").references(() => categories.id),
+  frequency: text("frequency", { enum: BILL_FREQUENCIES }).notNull(),
+  anchorDate: text("anchor_date").notNull(),
+  nextDue: text("next_due").notNull(),
+  autoPay: integer("auto_pay", { mode: "boolean" }).notNull().default(false),
+  remind: integer("remind", { mode: "boolean" }).notNull().default(true),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
+export const billPayments = sqliteTable(
+  "bill_payments",
+  {
+    ...syncColumns(),
+    id: text("id")
+      .primaryKey()
+      .references(() => ledgerEntries.id),
+    billId: text("bill_id")
+      .notNull()
+      .references(() => bills.id),
+    dueDate: text("due_date").notNull(),
+  },
+  (table) => [index("bill_payments_bill_idx").on(table.billId)],
 );
 
 /** Imported data kept until SapOrb supports the matching feature. */
