@@ -1,14 +1,17 @@
 import type { ChatMessage } from "@saporb/contracts";
 import { createNote, deleteChatMessage, getAssistantSettings, migrateLegacyChats } from "@saporb/core";
 import { setStringAsync } from "expo-clipboard";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import {
   ArrowUp,
+  AudioLines,
+  Brain,
   Camera,
   Copy,
   Ellipsis,
   ImagePlus,
   KeyRound,
+  Mic,
   NotebookPen,
   PanelLeft,
   Plus,
@@ -18,7 +21,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -42,6 +45,8 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { Button, Label, tap } from "../../ui/components";
 import { EmptyState, IconButton, PickerSheet } from "../../ui/controls";
 import { useFinanceData } from "../finance/hooks";
+import { joinTranscript } from "../voice/helpers";
+import { useSpeech } from "../voice/useSpeech";
 import { COMMANDS, type Command, chatTitle, matchCommands, starterCommands } from "./commands";
 import { HistorySheet } from "./HistorySheet";
 import { MessageView } from "./MessageView";
@@ -75,6 +80,14 @@ export function AssistantScreen({
   const [menu, setMenu] = useState<"attach" | "more" | null>(null);
   const [keyboard, setKeyboard] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
+  const dictation = useRef("");
+  const speech = useSpeech({ onResult: (spoken) => setInput(joinTranscript(dictation.current, spoken)) });
+  useFocusEffect(useCallback(() => speech.cancel, [speech.cancel]));
+  const openVoice = () => {
+    speech.cancel();
+    Keyboard.dismiss();
+    router.push("/voice");
+  };
   const name = profile.assistantName;
   const ready = Boolean(app.ai?.model);
 
@@ -138,6 +151,7 @@ export function AssistantScreen({
     const prompt = command ? t(`assistant.commands.${command.id}.prompt`) : text.trim();
     if ((!prompt && !image) || chat.live) return;
     const attached = image ?? undefined;
+    speech.cancel();
     setInput("");
     setImage(null);
     void chat.send(prompt || t("assistant.receiptPrompt"), attached).catch(() => {
@@ -273,7 +287,9 @@ export function AssistantScreen({
                     message={message}
                     image={chat.images[message.id]}
                     data={data}
-                    onDecide={(action, decision) => chat.decide(message, action, decision)}
+                    onDecide={async (action, decision) => {
+                      await chat.decide(message, action, decision);
+                    }}
                     onLongPress={() => messageMenu(message)}
                   />
                 ))}
@@ -351,6 +367,11 @@ export function AssistantScreen({
                 ))}
               </View>
             )}
+            {speech.problem && !speech.listening && (
+              <Label tone="danger" size={12}>
+                {t(`voice.problems.${speech.problem}`)}
+              </Label>
+            )}
             {image && (
               <View
                 style={[
@@ -393,15 +414,51 @@ export function AssistantScreen({
                 <Plus size={16} color={colors.textPrimary} />
               </Pressable>
               <TextInput
-                value={input}
+                value={speech.listening ? joinTranscript(dictation.current, speech.transcript) : input}
                 onChangeText={setInput}
-                placeholder={t("assistant.placeholder", { name })}
+                editable={!speech.listening}
+                placeholder={
+                  speech.listening ? t("voice.phases.listening") : t("assistant.placeholder", { name })
+                }
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel={t("assistant.placeholder", { name })}
                 multiline
                 style={[styles.input, { color: colors.textPrimary }]}
               />
-              {chat.live ? (
+              {!chat.live && !input.trim() && !image && !speech.listening && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("voice.title")}
+                  onPress={() => {
+                    tap();
+                    openVoice();
+                  }}
+                  style={styles.round}
+                >
+                  <AudioLines size={18} color={colors.accentLimeInk} />
+                </Pressable>
+              )}
+              {!chat.live && (speech.listening || (!input.trim() && !image)) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={speech.listening ? t("voice.stopDictation") : t("voice.dictate")}
+                  onPress={() => {
+                    tap();
+                    if (speech.listening) {
+                      speech.stop();
+                    } else {
+                      dictation.current = input.trim();
+                      void speech.start();
+                    }
+                  }}
+                  style={[
+                    styles.round,
+                    { backgroundColor: speech.listening ? colors.accentCoral : colors.bgPill },
+                  ]}
+                >
+                  <Mic size={17} color={speech.listening ? colors.textOnAccent : colors.textPrimary} />
+                </Pressable>
+              ) : chat.live ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t("assistant.stop")}
@@ -488,10 +545,14 @@ export function AssistantScreen({
         value={null}
         options={[
           { value: "new", label: t("assistant.newChat"), icon: SquarePen },
+          { value: "voice", label: t("voice.title"), icon: AudioLines },
+          { value: "memory", label: t("voice.memory"), icon: Brain },
           { value: "settings", label: t("assistant.settings"), icon: Settings2 },
         ]}
         onSelect={(value) => {
           if (value === "new") chat.open(null);
+          else if (value === "voice") setTimeout(openVoice, 350);
+          else if (value === "memory") setTimeout(() => router.push("/memory"), 350);
           else setTimeout(() => router.push("/ai-settings"), 350);
         }}
         onClose={() => setMenu(null)}

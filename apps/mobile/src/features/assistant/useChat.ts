@@ -23,7 +23,14 @@ export interface LiveReply {
   actions: ChatAction[];
 }
 
-export function useChat() {
+export interface ChatReply {
+  sessionId: string;
+  text: string;
+  actions: ChatAction[];
+  stopped: boolean;
+}
+
+export function useChat({ voice = false }: { voice?: boolean } = {}) {
   const app = useApp();
   const profile = useProfile();
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -67,13 +74,19 @@ export function useChat() {
     setSessionId(id);
   }, []);
 
-  const respond = async (id: string, history: ChatMessage[], text: string, image?: PickedImage) => {
+  const respond = async (
+    id: string,
+    history: ChatMessage[],
+    text: string,
+    image?: PickedImage,
+  ): Promise<ChatReply | null> => {
     const credentials = app.ai;
-    if (!credentials?.model) return;
+    if (!credentials?.model) return null;
     const abort = new AbortController();
     controller.current = abort;
     setError(null);
     setLive({ text: "", actions: [] });
+    let reply: ChatReply | null = null;
     try {
       const runner = await getActions();
       const settings = await runner.execute(getAssistantSettings, {});
@@ -89,6 +102,7 @@ export function useChat() {
         history,
         text,
         context: context.current,
+        voice,
         image: image ? { mimeType: image.mimeType, base64: image.base64 } : undefined,
         signal: abort.signal,
         onText: (value) => current.current === id && setLive((reply) => reply && { ...reply, text: value }),
@@ -96,6 +110,7 @@ export function useChat() {
           current.current === id &&
           setLive((reply) => reply && { ...reply, actions: [...reply.actions, action] }),
       });
+      reply = { ...result, sessionId: id };
       if (result.text || result.actions.length) {
         await run(addChatMessage, {
           sessionId: id,
@@ -116,6 +131,7 @@ export function useChat() {
           actions,
         });
       }
+      reply = null;
       if (current.current === id)
         setError({
           code: cause instanceof AiError ? cause.code : "unknown",
@@ -127,15 +143,16 @@ export function useChat() {
       controller.current = null;
       setLive(null);
     }
+    return reply;
   };
 
-  const send = async (text: string, image?: PickedImage) => {
+  const send = async (text: string, image?: PickedImage): Promise<ChatReply | null> => {
     const prompt = text.trim();
-    if ((!prompt && !image) || busy.current || !app.ai?.model) return;
+    if ((!prompt && !image) || busy.current || !app.ai?.model) return null;
     busy.current = true;
     try {
-      let id = sessionId;
-      const history = id ? messages : [];
+      let id = current.current;
+      const history = id ? await run(listChatMessages, { sessionId: id }) : [];
       if (!id) {
         id = (await run(createChat, { title: chatTitle(prompt) })).id;
         current.current = id;
@@ -150,20 +167,20 @@ export function useChat() {
       if (image) setImages((value) => ({ ...value, [message.id]: image.uri }));
       setMessages([...history, message]);
       lastPrompt.current = { text: prompt, image };
-      await respond(id, history, prompt, image);
+      return await respond(id, history, prompt, image);
     } finally {
       busy.current = false;
     }
   };
 
-  const retry = async () => {
+  const retry = async (): Promise<ChatReply | null> => {
     const prompt = lastPrompt.current;
-    if (!sessionId || !prompt || busy.current) return;
+    if (!sessionId || !prompt || busy.current) return null;
     busy.current = true;
     const index = messages.findLastIndex((message) => message.role === "user");
     const history = messages.slice(0, Math.max(0, index));
     const after = messages.slice(index + 1);
-    await respond(sessionId, [...history, ...after], prompt.text, prompt.image).finally(() => {
+    return await respond(sessionId, [...history, ...after], prompt.text, prompt.image).finally(() => {
       busy.current = false;
     });
   };
@@ -175,20 +192,22 @@ export function useChat() {
   ) => {
     if (decision === "undo") {
       await run(undoChatAction, { messageId: message.id, actionId: action.id });
-      return;
+      return true;
     }
     if (decision === "cancel") {
       await run(updateChatAction, { messageId: message.id, action: { ...action, status: "cancelled" } });
-      return;
+      return true;
     }
     const runner = await getActions();
     const settings = await runner.execute(getAssistantSettings, {});
     const next = await confirmAssistantAction(runner, action, assistantCaller(profile, settings));
     await run(updateChatAction, { messageId: message.id, action: next });
+    return next.status === "applied";
   };
 
   return {
     sessionId,
+    currentSession: () => current.current,
     messages,
     live,
     images,

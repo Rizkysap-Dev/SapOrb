@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chatMessageSchema, chatSessionSchema } from "./assistant";
+import { chatMessageSchema, chatSessionSchema, memorySchema } from "./assistant";
 import { idSchema, syncFieldsSchema, timestampSchema } from "./common";
 import {
   accountDetailSchema,
@@ -50,6 +50,7 @@ export const backupDataSchema = z.object({
   legacyImports: z.array(legacyImportSchema).default([]),
   chatSessions: z.array(chatSessionSchema).default([]),
   chatMessages: z.array(chatMessageSchema).default([]),
+  memories: z.array(memorySchema).default([]),
   subjects: z.array(subjectSchema).default([]),
   learningModules: z.array(learningModuleSchema).default([]),
   missions: z.array(missionSchema).default([]),

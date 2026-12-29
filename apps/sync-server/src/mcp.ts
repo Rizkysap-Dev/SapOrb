@@ -78,7 +78,7 @@ export class McpServer {
     this.tools = new Map(
       runner
         .list()
-        .filter((action) => !action.localOnly)
+        .filter((action) => !action.localOnly && !action.assistantOnly)
         .map((action) => [toolName(action), action]),
     );
   }

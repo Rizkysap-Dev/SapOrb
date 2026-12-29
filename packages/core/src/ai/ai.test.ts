@@ -6,13 +6,16 @@ import {
   completeOnboarding,
   createChat,
   deleteChat,
+  deleteMemory,
   exportBackup,
   getAssistantSettings,
   listAccounts,
   listChatMessages,
   listChats,
   listEntries,
+  listMemories,
   restoreBackup,
+  saveMemory,
   setAssistantSettings,
   undoChatAction,
   updateWallet,
@@ -275,6 +278,45 @@ describe("assistant engine", () => {
       text: "Half",
       stopped: true,
     });
+  });
+
+  test("remembers facts and adapts replies for voice", async () => {
+    const { client, seen } = scripted([
+      {
+        toolCalls: [
+          { id: "1", name: "memory_save_memory", input: { topic: "Coffee", content: "Oat latte" } },
+        ],
+      },
+      { text: "Got it." },
+    ]);
+    const result = await engine(client).run({
+      history: [],
+      text: "Remember I drink oat lattes",
+      voice: true,
+    });
+    expect(result.actions[0]?.status).toBe("applied");
+    expect(seen[0]?.system).toContain("read aloud");
+
+    const next = scripted([{ text: "Sure." }]);
+    await engine(next.client, { permissions: { finance: "none" } }).run({ history: [], text: "Hi" });
+    expect(next.seen[0]?.system).toContain("Oat latte");
+    expect(next.seen[0]?.system).toContain("not given you access");
+    expect(next.seen[0]?.system).not.toContain("read aloud");
+
+    await expect(
+      app.runner.execute(listMemories, {}, { caller: { actor: "agent", can: () => true } }),
+    ).rejects.toMatchObject({ code: "forbidden" });
+  });
+
+  test("stores and restores memories", async () => {
+    const memory = await app.runner.execute(saveMemory, { topic: "Coffee", content: "Latte" });
+    const updated = await app.runner.execute(saveMemory, { topic: "coffee", content: "Espresso" });
+    expect(updated.id).toBe(memory.id);
+    const backup = await app.runner.execute(exportBackup, {});
+    await app.runner.execute(deleteMemory, { id: memory.id });
+    expect(await app.runner.execute(listMemories, {})).toHaveLength(0);
+    await app.runner.execute(restoreBackup, { backup });
+    expect((await app.runner.execute(listMemories, {}))[0]?.content).toBe("Espresso");
   });
 
   test("stores chats and settings", async () => {

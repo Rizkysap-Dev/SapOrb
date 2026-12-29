@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { House, type LucideIcon, Settings, Sparkles, Wallet, Zap } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -42,9 +43,17 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 accessibilityLabel={t("tabs.assistant", { name: profile.assistantName })}
+                accessibilityHint={t("voice.orbHint")}
+                accessibilityActions={[{ name: "longpress", label: t("voice.title") }]}
+                onAccessibilityAction={() => router.push("/voice")}
                 onPress={() => {
                   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
                   navigateToTab(route.key);
+                }}
+                delayLongPress={450}
+                onLongPress={() => {
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
+                  router.push("/voice");
                 }}
                 style={[
                   styles.orb,

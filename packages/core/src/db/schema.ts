@@ -196,6 +196,12 @@ export const chatMessages = sqliteTable(
   (table) => [index("chat_messages_session_idx").on(table.sessionId, table.createdAt)],
 );
 
+export const memories = sqliteTable("memories", {
+  ...syncColumns(),
+  topic: text("topic").notNull(),
+  content: text("content").notNull(),
+});
+
 export const subjects = sqliteTable("subjects", {
   ...syncColumns(),
   name: text("name").notNull(),

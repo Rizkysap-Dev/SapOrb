@@ -7,7 +7,8 @@ import {
   normalizeBaseUrl,
   setAssistantSettings,
 } from "@saporb/core";
-import { ChevronDown, ShieldCheck } from "lucide-react-native";
+import { router } from "expo-router";
+import { Brain, ChevronDown, ShieldCheck } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable } from "react-native";
@@ -256,6 +257,12 @@ export function AiSettingsScreen() {
               title={t("assistant.confirmAll")}
               detail={t("assistant.confirmAllBody")}
               toggle={{ value: settings.confirmAll, onChange: (confirmAll) => saveSettings({ confirmAll }) }}
+            />
+            <SettingsRow
+              icon={Brain}
+              title={t("voice.memory")}
+              detail={t("voice.memoryDetail")}
+              onPress={() => router.push("/memory")}
             />
           </Card>
           <Section title={t("assistant.instructions")}>

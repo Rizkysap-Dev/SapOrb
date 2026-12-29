@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chatMessageSchema, chatSessionSchema } from "./assistant";
+import { chatMessageSchema, chatSessionSchema, memorySchema } from "./assistant";
 import { legacyImportSchema } from "./backup";
 import { idSchema, permissionLevelSchema, timestampSchema } from "./common";
 import {
@@ -41,6 +41,7 @@ export const SYNC_ENTITIES = [
   "legacy_import",
   "chat_session",
   "chat_message",
+  "memory",
   "subject",
   "learning_module",
   "mission",
@@ -67,6 +68,7 @@ export const entitySchemas = {
   legacy_import: legacyImportSchema,
   chat_session: chatSessionSchema,
   chat_message: chatMessageSchema,
+  memory: memorySchema,
   subject: subjectSchema,
   learning_module: learningModuleSchema,
   mission: missionSchema,

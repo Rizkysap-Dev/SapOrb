@@ -68,4 +68,10 @@ export const migrations: { tag: string; statements: string[] }[] = [
       "CREATE TABLE `bills` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`name` text NOT NULL,\n\t`amount` integer NOT NULL,\n\t`currency` text NOT NULL,\n\t`account_id` text NOT NULL,\n\t`category_id` text,\n\t`frequency` text NOT NULL,\n\t`anchor_date` text NOT NULL,\n\t`next_due` text NOT NULL,\n\t`auto_pay` integer DEFAULT false NOT NULL,\n\t`remind` integer DEFAULT true NOT NULL,\n\t`active` integer DEFAULT true NOT NULL,\n\tFOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action\n);",
     ],
   },
+  {
+    tag: "0006_memories",
+    statements: [
+      "CREATE TABLE `memories` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`topic` text NOT NULL,\n\t`content` text NOT NULL\n);",
+    ],
+  },
 ];

@@ -1,5 +1,6 @@
 import type { AssistantSettings, ChatAction, ChatMessage, Profile } from "@saporb/contracts";
 import { listAccounts, listCategories } from "../actions/finance";
+import { listMemories } from "../actions/memory";
 import {
   ActionError,
   type ActionRunner,
@@ -18,12 +19,21 @@ const MAX_TOOL_CALLS = 20;
 const MAX_RESULT = 20_000;
 const HISTORY = 20;
 
+const VOICE_RULES = [
+  "This is a spoken conversation and your reply will be read aloud.",
+  "Answer in one to three short, natural sentences of plain text without Markdown, lists, emoji, or IDs.",
+  "The transcript may contain recognition mistakes. Infer the most likely meaning, and ask briefly when unsure.",
+  "When the user asks for several things at once, carry out each of them.",
+].join(" ");
+
 export interface AssistantTurnInput {
   history: readonly Pick<ChatMessage, "role" | "content" | "actions">[];
   text: string;
   image?: AiImage;
   /** The item the user opened this chat about. */
   context?: string;
+  /** Whether the reply will be spoken aloud. */
+  voice?: boolean;
   signal?: AbortSignal;
   onText?: (text: string) => void;
   onAction?: (action: ChatAction) => void;
@@ -102,8 +112,14 @@ export class AssistantEngine {
         `Accounts: ${JSON.stringify(accounts.map(({ id, name, kind, subtype, balance }) => ({ id, name, kind, subtype, balance })))}`,
         `Categories: ${JSON.stringify(categories.map(({ id, kind, key, name }) => ({ id, kind, name: name ?? key })))}`,
       );
-    } else if (this.actions.size === 0) {
+    } else if ([...this.actions.values()].every((action) => action.assistantOnly)) {
       lines.push("The user has not given you access to their data. You can still chat.");
+    }
+    const memories = await this.runner.execute(listMemories, {}, { caller: this.caller });
+    if (memories.length) {
+      lines.push(
+        `Remembered facts: ${JSON.stringify(memories.map(({ id, topic, content }) => ({ id, topic, content })))}`,
+      );
     }
     if (this.settings.instructions.trim())
       lines.push(`User preferences: ${this.settings.instructions.trim()}`);
@@ -112,7 +128,13 @@ export class AssistantEngine {
 
   async run(input: AssistantTurnInput): Promise<AssistantTurnResult> {
     const base = await this.systemPrompt();
-    const system = input.context ? `${base}\nThis chat is about: ${input.context}` : base;
+    const system = [
+      base,
+      input.context ? `This chat is about: ${input.context}` : "",
+      input.voice ? VOICE_RULES : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
     const tools = toTools(this.actions);
     const turns = toTurns(input.history);
     const last = turns.at(-1);
