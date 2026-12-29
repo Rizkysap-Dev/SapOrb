@@ -23,6 +23,7 @@ import {
   legacyImports,
   profiles,
 } from "../db/schema";
+import { markReplaced } from "../sync/client";
 import { findProfile, newSyncFields, requireProfile } from "./helpers";
 import { ActionError, defineRead, defineWrite } from "./registry";
 
@@ -61,6 +62,7 @@ export const restoreBackup = defineWrite({
       throw new ActionError("invalid_input", error instanceof Error ? error.message : String(error));
     }
     await replaceAll(ctx, backup.data);
+    await markReplaced(ctx.tx);
     return backup.data.profile;
   },
 });
@@ -114,6 +116,7 @@ export const importPrototype = defineWrite({
     const data = backupDataSchema.parse({ profile, ...converted, categoryLimits: [] });
     validateBackupData(data);
     await replaceFinance(ctx, data);
+    await markReplaced(ctx.tx);
     return { profile, skipped: converted.skipped };
   },
 });

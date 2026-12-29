@@ -19,3 +19,5 @@ All notable changes to SapOrb are documented here. The format follows [Keep a Ch
 - Versioned backups with optional password encryption, restore, and a weekly backup reminder.
 - CSV export for transactions.
 - Import from SapDevNexus prototype backups.
+- Self-hosted sync server with QR pairing and optional end-to-end encryption.
+- MCP endpoint with per-agent permissions, an approval inbox, and undoable agent changes.

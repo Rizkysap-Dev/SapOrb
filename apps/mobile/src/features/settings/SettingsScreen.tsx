@@ -8,6 +8,7 @@ import { Button, Card, Chip, ChipRow, Field, Label, Screen, Section } from "../.
 import { BackupSettings } from "../backup/BackupScreens";
 import { toggleModule } from "../onboarding/draft";
 import { SecuritySettings } from "../security/SecuritySettings";
+import { SyncSettings } from "../sync/SyncScreen";
 
 export function SettingsScreen() {
   const { t } = useTranslation();
@@ -125,6 +126,7 @@ export function SettingsScreen() {
 
       <SecuritySettings />
       <BackupSettings />
+      <SyncSettings />
 
       <Section title={t("settings.ai")}>
         {app.ai ? (

@@ -29,9 +29,16 @@ function expoDriver(db: SQLiteDatabase): SqlDriver {
   };
 }
 
-let instance: Promise<ActionRunner> | null = null;
+export const runtime = { now: () => Date.now(), newId: () => randomUUID() };
 
-async function open(): Promise<ActionRunner> {
+interface Connection {
+  db: Database;
+  actions: ActionRunner;
+}
+
+let instance: Promise<Connection> | null = null;
+
+async function open(): Promise<Connection> {
   const key = await databaseKey();
   const sqlite = await openDatabaseAsync("saporb.db");
   try {
@@ -42,17 +49,21 @@ async function open(): Promise<ActionRunner> {
 
     const db = new Database(expoDriver(sqlite));
     await db.migrate();
-    return createActionRunner(db, { now: () => Date.now(), newId: () => randomUUID() });
+    return { db, actions: createActionRunner(db, runtime) };
   } catch (error) {
     await sqlite.closeAsync();
     throw error;
   }
 }
 
-export function getActions(): Promise<ActionRunner> {
+export function getConnection(): Promise<Connection> {
   instance ??= open().catch((error) => {
     instance = null;
     throw error;
   });
   return instance;
+}
+
+export async function getActions(): Promise<ActionRunner> {
+  return (await getConnection()).actions;
 }

@@ -18,6 +18,7 @@ export const completeOnboarding = defineWrite({
   name: "profile.onboard",
   description: "Create the user's profile with default categories and wallets.",
   scope: "profile",
+  localOnly: true,
   input: z.object({
     profile: profileInputSchema,
     wallets: z.array(z.object({ name: z.string().trim().min(1).max(60), type: walletTypeSchema })).max(20),

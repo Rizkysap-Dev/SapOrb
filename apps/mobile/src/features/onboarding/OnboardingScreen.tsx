@@ -1,4 +1,4 @@
-import { LANGUAGES, MODULES } from "@saporb/contracts";
+import { LANGUAGES, MODULES, type StorageMode } from "@saporb/contracts";
 import { completeOnboarding } from "@saporb/core";
 import { router } from "expo-router";
 import { ArrowLeft, Check, CloudUpload, RefreshCw, Smartphone, X } from "lucide-react-native";
@@ -41,7 +41,7 @@ export function OnboardingScreen() {
     wallets: [],
   });
   const [index, setIndex] = useState(0);
-  const [storageMode, setStorageMode] = useState<"local" | "backup">("local");
+  const [storageMode, setStorageMode] = useState<StorageMode>("local");
   const [walletName, setWalletName] = useState("");
   const [provider, setProvider] = useState<AiProvider>("gemini");
   const [apiKey, setApiKey] = useState("");
@@ -71,11 +71,12 @@ export function OnboardingScreen() {
           currency: draft.currency,
           timeZone: defaults.timeZone,
           modules: draft.modules,
-          storageMode,
+          storageMode: storageMode === "sync" ? "local" : storageMode,
         },
         wallets: walletsFor(draft, t("onboarding.cash")),
       });
       app.setProfile(profile);
+      if (storageMode === "sync") setTimeout(() => router.push("/sync"), 300);
     } catch {
       setFailed(true);
       setSaving(false);
@@ -95,7 +96,12 @@ export function OnboardingScreen() {
       title: t("onboarding.storageBackup"),
       body: t("onboarding.storageBackupBody"),
     },
-    { mode: null, icon: RefreshCw, title: t("onboarding.storageSync"), body: t("common.comingSoon") },
+    {
+      mode: "sync" as const,
+      icon: RefreshCw,
+      title: t("onboarding.storageSync"),
+      body: t("onboarding.storageSyncBody"),
+    },
   ];
 
   return (
@@ -263,24 +269,13 @@ export function OnboardingScreen() {
                 <Pressable
                   key={title}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: active, disabled: mode === null }}
-                  disabled={mode === null}
+                  accessibilityState={{ selected: active }}
                   onPress={() => {
-                    if (!mode) return;
                     tap();
                     setStorageMode(mode);
                   }}
                 >
-                  <Card
-                    style={[
-                      styles.option,
-                      active
-                        ? { borderColor: colors.accentLimeInk }
-                        : mode === null
-                          ? { opacity: 0.5 }
-                          : null,
-                    ]}
-                  >
+                  <Card style={[styles.option, active ? { borderColor: colors.accentLimeInk } : null]}>
                     <Icon size={22} color={active ? colors.accentLimeInk : colors.textSecondary} />
                     <View style={{ flex: 1, gap: 4 }}>
                       <Label weight="700">{title}</Label>

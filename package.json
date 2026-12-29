@@ -30,7 +30,9 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "typecheck": "bun run --filter '*' typecheck",
-    "test": "bun test packages apps/mobile/src",
+    "test": "bun test packages apps/mobile/src apps/sync-server/test",
+    "sync:deploy": "bun run --cwd apps/sync-server deploy",
+    "sync:pair": "bun run --cwd apps/sync-server pair",
     "db:generate": "bun run --cwd packages/core db:generate"
   },
   "devDependencies": {

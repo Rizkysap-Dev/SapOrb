@@ -22,6 +22,7 @@ import { Money, useMoney } from "../../ui/Money";
 import { BackupReminder } from "../backup/BackupReminder";
 import { EntryRow } from "../finance/EntryRow";
 import { useFinanceData } from "../finance/hooks";
+import { ApprovalNotice } from "../sync/SyncScreen";
 
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -61,6 +62,7 @@ export function HomeScreen() {
         )}
       </View>
       <BackupReminder />
+      <ApprovalNotice />
       {finance ? (
         <FinanceHome />
       ) : (

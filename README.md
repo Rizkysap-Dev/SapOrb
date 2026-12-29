@@ -34,6 +34,7 @@ bun run test
 
 - [Project plan](docs/PLAN.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Sync and MCP](docs/SYNC.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 
