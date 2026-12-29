@@ -21,3 +21,6 @@ All notable changes to SapOrb are documented here. The format follows [Keep a Ch
 - Import from SapDevNexus prototype backups.
 - Self-hosted sync server with QR pairing and optional end-to-end encryption.
 - MCP endpoint with per-agent permissions, an approval inbox, and undoable agent changes.
+- In-app assistant with streaming chat, chat history, and receipt scanning.
+- Support for Gemini, OpenAI, Claude, OpenRouter, and OpenAI-compatible providers.
+- Assistant actions with module permissions, confirmation, and undo.

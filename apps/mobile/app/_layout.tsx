@@ -77,6 +77,7 @@ function RootNavigator() {
               <Stack.Screen name="restore" options={{ presentation: "modal" }} />
               <Stack.Screen name="sync" options={{ presentation: "modal" }} />
               <Stack.Screen name="agent" options={{ presentation: "modal" }} />
+              <Stack.Screen name="ai-settings" options={{ presentation: "modal" }} />
             </Stack.Protected>
             <Stack.Protected guard={profile === null} redirectTo="(tabs)">
               <Stack.Screen name="onboarding" />

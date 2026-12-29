@@ -19,3 +19,7 @@ export const syncFieldsSchema = z.object({
 });
 
 export type SyncFields = z.infer<typeof syncFieldsSchema>;
+
+export const PERMISSION_LEVELS = ["none", "read", "write"] as const;
+export const permissionLevelSchema = z.enum(PERMISSION_LEVELS);
+export type PermissionLevel = z.infer<typeof permissionLevelSchema>;

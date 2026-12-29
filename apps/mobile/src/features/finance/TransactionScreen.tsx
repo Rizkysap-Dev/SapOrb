@@ -1,7 +1,7 @@
 import type { LedgerEntry } from "@saporb/contracts";
 import { currencyDigits, deleteEntry, getEntry, recordEntry, updateEntry } from "@saporb/core";
 import { router } from "expo-router";
-import { Calendar, ChevronDown, Delete, Trash2 } from "lucide-react-native";
+import { Calendar, ChevronDown, Delete, ScanLine, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -108,7 +108,7 @@ function EntryEditor({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { run } = useApp();
+  const { run, ai } = useApp();
   const money = useMoney();
   const categoryName = useCategoryName();
   const { busy, error, submit } = useSubmit();
@@ -200,6 +200,15 @@ function EntryEditor({
             label={t("common.delete")}
             color={colors.accentCoral}
             onPress={removal.confirm}
+          />
+        ) : ai?.model ? (
+          <IconButton
+            icon={ScanLine}
+            label={t("assistant.scanReceipt")}
+            onPress={() => {
+              router.back();
+              router.navigate({ pathname: "/assistant", params: { scan: String(Date.now()) } });
+            }}
           />
         ) : undefined
       }

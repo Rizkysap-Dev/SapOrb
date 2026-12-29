@@ -12,6 +12,7 @@ import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { CSV_COLUMNS, entriesToCsv } from "../backup/csv";
 import { validateBackupData } from "../backup/format";
+import { importLegacyChats } from "../backup/legacyChats";
 import { convertPrototype, PROTOTYPE_CURRENCY, parsePrototypeBackup } from "../backup/prototype";
 import { replaceAll, replaceFinance } from "../backup/store";
 import {
@@ -19,6 +20,8 @@ import {
   budgets,
   categories,
   categoryLimits,
+  chatMessages,
+  chatSessions,
   ledgerEntries,
   legacyImports,
   profiles,
@@ -45,6 +48,8 @@ export const exportBackup = defineRead({
       budgets: await ctx.db.select().from(budgets),
       categoryLimits: await ctx.db.select().from(categoryLimits),
       legacyImports: await ctx.db.select().from(legacyImports),
+      chatSessions: await ctx.db.select().from(chatSessions),
+      chatMessages: await ctx.db.select().from(chatMessages),
     },
   }),
 });
@@ -116,6 +121,7 @@ export const importPrototype = defineWrite({
     const data = backupDataSchema.parse({ profile, ...converted, categoryLimits: [] });
     validateBackupData(data);
     await replaceFinance(ctx, data);
+    await importLegacyChats(ctx);
     await markReplaced(ctx.tx);
     return { profile, skipped: converted.skipped };
   },

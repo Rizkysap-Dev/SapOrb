@@ -8,6 +8,8 @@ import {
   categories,
   categoryLimits,
   changeLog,
+  chatMessages,
+  chatSessions,
   ledgerEntries,
   legacyImports,
   profiles,
@@ -31,7 +33,7 @@ async function trackAll(ctx: WriteContext, entity: string, rows: readonly { id: 
   );
 }
 
-type FinanceData = Omit<BackupData, "profile">;
+type FinanceData = Omit<BackupData, "profile" | "chatSessions" | "chatMessages">;
 
 /** Replaces all finance records. */
 export async function replaceFinance(ctx: WriteContext, data: FinanceData): Promise<void> {
@@ -65,4 +67,10 @@ export async function replaceAll(ctx: WriteContext, data: BackupData): Promise<v
   await ctx.tx.insert(profiles).values(data.profile);
   await ctx.track("profile", data.profile.id);
   await replaceFinance(ctx, data);
+  await ctx.tx.delete(chatMessages);
+  await ctx.tx.delete(chatSessions);
+  await insertAll(ctx, chatSessions, data.chatSessions);
+  await insertAll(ctx, chatMessages, data.chatMessages);
+  await trackAll(ctx, "chat_session", data.chatSessions);
+  await trackAll(ctx, "chat_message", data.chatMessages);
 }

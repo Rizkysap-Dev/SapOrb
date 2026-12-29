@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chatMessageSchema, chatSessionSchema } from "./assistant";
 import { idSchema, syncFieldsSchema, timestampSchema } from "./common";
 import {
   accountSchema,
@@ -30,6 +31,8 @@ export const backupDataSchema = z.object({
   budgets: z.array(budgetSchema),
   categoryLimits: z.array(categoryLimitSchema),
   legacyImports: z.array(legacyImportSchema).default([]),
+  chatSessions: z.array(chatSessionSchema).default([]),
+  chatMessages: z.array(chatMessageSchema).default([]),
 });
 export type BackupData = z.infer<typeof backupDataSchema>;
 

@@ -194,8 +194,84 @@
   },
   "assistant": {
     "title": "{{name}}",
-    "ready": "Kunci {{provider}} tersimpan di perangkat ini.",
-    "missing": "Tambahkan kunci AI di Setelan untuk menghubungkan {{name}}."
+    "history": "Obrolan",
+    "newChat": "Obrolan baru",
+    "noHistory": "Belum ada obrolan",
+    "pin": "Sematkan obrolan",
+    "unpin": "Lepas sematan",
+    "deleteChat": "Hapus obrolan ini?",
+    "chooseModel": "Pilih model",
+    "notConnected": "Belum terhubung",
+    "more": "Lainnya",
+    "connectTitle": "Hubungkan {{name}}",
+    "connectBody": "Tambahkan kunci API AI Anda untuk mengobrol, mencatat transaksi, dan memindai struk.",
+    "connect": "Hubungkan",
+    "intro": "Tanyakan soal keuangan, catat transaksi, atau lampirkan struk.",
+    "introPlain": "Mengobrol dengan {{name}} tentang apa saja.",
+    "thinking": "{{name}} sedang berpikir…",
+    "placeholder": "Tanya {{name}} atau ketik /",
+    "send": "Kirim",
+    "stop": "Hentikan",
+    "attach": "Lampirkan foto",
+    "takePhoto": "Ambil foto",
+    "choosePhoto": "Pilih dari galeri",
+    "photo": "Foto",
+    "photoReady": "Foto siap dikirim",
+    "removePhoto": "Hapus foto",
+    "cameraDenied": "Izinkan akses kamera di pengaturan perangkat untuk mengambil foto.",
+    "receiptPrompt": "Baca struk ini dan catat pengeluarannya.",
+    "scanReceipt": "Pindai struk",
+    "message": "Pesan",
+    "copy": "Salin",
+    "editMessage": "Ubah dan kirim ulang",
+    "confirm": "Konfirmasi",
+    "undoFailed": "Tidak bisa diurungkan",
+    "undoFailedBody": "Data ini sudah berubah sejak itu.",
+    "settings": "Setelan asisten",
+    "baseUrl": "Alamat server",
+    "model": "Model",
+    "modelPlaceholder": "ID model",
+    "loadModels": "Muat model",
+    "access": "Akses {{module}}",
+    "confirmAll": "Konfirmasi setiap perubahan",
+    "confirmAllBody": "Tinjau setiap perubahan sebelum disimpan",
+    "instructions": "Instruksi khusus",
+    "instructionsPlaceholder": "mis. Jawab dengan singkat",
+    "status": {
+      "pending": "Perlu ditinjau",
+      "applied": "Tersimpan",
+      "cancelled": "Dibatalkan",
+      "undone": "Diurungkan",
+      "failed": "Gagal"
+    },
+    "errors": {
+      "auth": "Kunci API ditolak.",
+      "rate_limit": "Batas penggunaan penyedia tercapai. Coba lagi sebentar.",
+      "not_found": "Model itu tidak ditemukan.",
+      "network": "Tidak bisa menghubungi penyedia AI.",
+      "invalid": "Penyedia menolak permintaan ini.",
+      "provider": "Penyedia AI mengalami masalah.",
+      "aborted": "Dihentikan.",
+      "unknown": "Terjadi kesalahan."
+    },
+    "commands": {
+      "audit": {
+        "title": "Audit arus kas",
+        "prompt": "Tinjau arus kas saya bulan ini dan tunjukkan hal yang perlu saya waspadai."
+      },
+      "budget": {
+        "title": "Cek anggaran",
+        "prompt": "Bagaimana posisi saya terhadap anggaran dan batas kategori bulan ini?"
+      },
+      "week": {
+        "title": "Evaluasi mingguan",
+        "prompt": "Rangkum pengeluaran saya selama 7 hari terakhir."
+      },
+      "save": {
+        "title": "Cara berhemat",
+        "prompt": "Sarankan beberapa cara realistis untuk mengurangi pengeluaran berdasarkan transaksi terbaru saya."
+      }
+    }
   },
   "growth": {
     "title": "Tumbuh"
