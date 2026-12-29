@@ -1,38 +1,44 @@
-import { formatMoney, getFinanceSummary } from "@saporb/core";
+import { getOverview, listEntries } from "@saporb/core";
+import { router } from "expo-router";
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  Eye,
+  EyeOff,
+  type LucideIcon,
+  Plus,
+  Target,
+} from "lucide-react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { localeFor } from "../../i18n";
 import { greetingKey, initials } from "../../lib/locale";
 import { useProfile, useQuery } from "../../state/AppProvider";
 import { useTheme } from "../../theme/ThemeProvider";
-import { Card, Label, Screen, Section } from "../../ui/components";
-import { Money } from "../../ui/Money";
-import { WalletList } from "../finance/WalletList";
+import { Card, Label, Screen, tap } from "../../ui/components";
+import { IconButton, LegendDot, ProgressBar } from "../../ui/controls";
+import { Money, useMoney } from "../../ui/Money";
+import { EntryRow } from "../finance/EntryRow";
+import { useFinanceData } from "../finance/hooks";
 
 export function HomeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useProfile();
-  const summary = useQuery(getFinanceSummary, {});
+  const money = useMoney();
   const now = new Date();
-  const locale = localeFor(profile.language);
-  const date = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(
-    now,
-  );
+  const date = new Intl.DateTimeFormat(localeFor(profile.language), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(now);
+  const finance = profile.modules.includes("finance");
 
   return (
     <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: colors.accentIndigo,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+        <View style={[styles.avatar, { backgroundColor: colors.accentIndigo }]}>
           <Text style={{ color: colors.avatarInk, fontSize: 13, fontWeight: "700" }}>
             {initials(profile.name)}
           </Text>
@@ -45,24 +51,249 @@ export function HomeScreen() {
             {profile.name}
           </Label>
         </View>
+        {finance && (
+          <IconButton
+            icon={money.hidden ? EyeOff : Eye}
+            label={money.hidden ? t("finance.showBalances") : t("finance.hideBalances")}
+            onPress={() => void money.toggleHidden()}
+          />
+        )}
       </View>
-
-      {profile.modules.includes("finance") && (
-        <>
-          <Card style={{ padding: 20 }}>
-            <Label tone="secondary" size={12} weight="600">
-              {t("home.netWorth")}
-            </Label>
-            <Money amount={summary?.netWorth ?? 0} size={34} />
-            <Label tone="secondary" size={12}>
-              {t("home.liquid")}: {formatMoney(summary?.liquid ?? 0, profile.currency, locale)}
-            </Label>
-          </Card>
-          <Section title={t("home.wallets")}>
-            <WalletList />
-          </Section>
-        </>
+      {finance ? (
+        <FinanceHome />
+      ) : (
+        <Card>
+          <Label tone="secondary">{t("home.noModules")}</Label>
+        </Card>
       )}
     </Screen>
   );
 }
+
+function FinanceHome() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const money = useMoney();
+  const data = useFinanceData();
+  const overview = useQuery(getOverview, {});
+  const recent = useQuery(listEntries, { limit: 5 });
+  const [mode, setMode] = useState<"worth" | "month">("worth");
+
+  const income = overview?.forecast.monthlyIncome ?? 0;
+  const expense = overview?.forecast.monthlyExpense ?? 0;
+  const runway = overview?.forecast.runwayDays;
+  const budget = overview?.activeBudget;
+
+  const palette = [colors.accentLime, colors.accentIndigo, colors.accentMint, colors.accentCoral];
+  const positive = data.wallets.filter((wallet) => wallet.balance > 0).sort((a, b) => b.balance - a.balance);
+  const total = positive.reduce((sum, wallet) => sum + wallet.balance, 0);
+  const segments = positive.slice(0, 3).map((wallet, i) => ({
+    key: wallet.id,
+    label: `${wallet.name} ${Math.round((wallet.balance / total) * 100)}%`,
+    value: wallet.balance,
+    color: palette[i] as string,
+  }));
+  const rest = positive.slice(3).reduce((sum, wallet) => sum + wallet.balance, 0);
+  if (rest > 0) {
+    segments.push({
+      key: "rest",
+      label: `${t("home.other")} ${Math.round((rest / total) * 100)}%`,
+      value: rest,
+      color: colors.accentCoral,
+    });
+  }
+
+  const bars =
+    mode === "worth"
+      ? segments
+      : [
+          {
+            key: "in",
+            label: `${t("home.in")}: ${money.masked(income)}`,
+            value: income,
+            color: colors.accentMint,
+          },
+          {
+            key: "out",
+            label: `${t("home.out")}: ${money.masked(expense)}`,
+            value: expense,
+            color: colors.accentCoral,
+          },
+        ];
+
+  const actions: { icon: LucideIcon; label: string; onPress: () => void }[] = [
+    { icon: Plus, label: t("home.log"), onPress: () => router.push("/transaction") },
+    {
+      icon: ArrowDownLeft,
+      label: t("entryKinds.income"),
+      onPress: () => router.push({ pathname: "/transaction", params: { kind: "income" } }),
+    },
+    {
+      icon: ArrowLeftRight,
+      label: t("entryKinds.transfer"),
+      onPress: () => router.push({ pathname: "/transaction", params: { kind: "transfer" } }),
+    },
+    {
+      icon: Target,
+      label: t("finance.tabs.budgets"),
+      onPress: () =>
+        router.navigate({ pathname: "/finance", params: { tab: "budgets", at: String(Date.now()) } }),
+    },
+  ];
+
+  return (
+    <>
+      <Card style={{ borderRadius: 22 }}>
+        <View style={styles.between}>
+          <Label tone="secondary" size={12} weight="500" style={{ flex: 1 }} numberOfLines={1}>
+            {mode === "worth" ? t("home.netWorth") : t("home.monthFlow")}
+          </Label>
+          <View style={[styles.toggle, { backgroundColor: colors.bgApp, borderColor: colors.borderSubtle }]}>
+            {(["worth", "month"] as const).map((item) => (
+              <Pressable
+                key={item}
+                accessibilityRole="button"
+                accessibilityState={{ selected: mode === item }}
+                onPress={() => setMode(item)}
+                style={[styles.toggleItem, mode === item && { backgroundColor: colors.bgPill }]}
+              >
+                <Label
+                  size={10}
+                  weight={mode === item ? "700" : "500"}
+                  tone={mode === item ? "primary" : "secondary"}
+                >
+                  {item === "worth" ? t("home.worthShort") : t("home.monthShort")}
+                </Label>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <View style={styles.between}>
+          <View style={{ flex: 1 }}>
+            <Money amount={mode === "worth" ? (overview?.netWorth ?? 0) : income - expense} size={28} />
+          </View>
+          {runway != null && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.navigate({ pathname: "/finance", params: { tab: "summary", at: String(Date.now()) } })
+              }
+              style={[styles.badge, { backgroundColor: colors.accentMintDark }]}
+            >
+              <Label size={10} weight="700" style={{ color: colors.accentMint }}>
+                {t("finance.runway", { days: t("finance.days", { count: runway }) })}
+              </Label>
+            </Pressable>
+          )}
+        </View>
+        {bars.some((bar) => bar.value > 0) && (
+          <>
+            <View style={{ flexDirection: "row", gap: 4, height: 8 }}>
+              {bars
+                .filter((bar) => bar.value > 0)
+                .map((bar) => (
+                  <View
+                    key={bar.key}
+                    style={{ flex: bar.value, minWidth: 8, borderRadius: 4, backgroundColor: bar.color }}
+                  />
+                ))}
+            </View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 6 }}>
+              {bars.map((bar) => (
+                <LegendDot key={bar.key} color={bar.color} text={bar.label} />
+              ))}
+            </View>
+          </>
+        )}
+      </Card>
+
+      <View style={styles.between}>
+        {actions.map(({ icon: Icon, label, onPress }) => (
+          <Pressable
+            key={label}
+            accessibilityRole="button"
+            onPress={() => {
+              tap();
+              onPress();
+            }}
+            style={({ pressed }) => ({ alignItems: "center", gap: 5, opacity: pressed ? 0.7 : 1 })}
+          >
+            <View style={[styles.tile, { backgroundColor: colors.bgCard, borderColor: colors.borderSubtle }]}>
+              <Icon size={20} color={colors.textPrimary} />
+            </View>
+            <Label tone="secondary" size={11} weight="500">
+              {label}
+            </Label>
+          </Pressable>
+        ))}
+      </View>
+
+      {budget && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            router.navigate({ pathname: "/finance", params: { tab: "budgets", at: String(Date.now()) } })
+          }
+        >
+          <Card>
+            <View style={styles.between}>
+              <Label weight="700" style={{ flex: 1 }} numberOfLines={1}>
+                {budget.name}
+              </Label>
+              <Label tone="secondary" size={12}>
+                {money.masked(expense)} / {money.masked(budget.monthlyLimit)}
+              </Label>
+            </View>
+            <ProgressBar
+              value={expense / budget.monthlyLimit}
+              color={expense > budget.monthlyLimit ? colors.accentCoral : colors.accentLime}
+            />
+          </Card>
+        </Pressable>
+      )}
+
+      <View style={styles.between}>
+        <Label size={15} weight="700">
+          {t("finance.recent")}
+        </Label>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={10}
+          onPress={() =>
+            router.navigate({ pathname: "/finance", params: { tab: "cashflow", at: String(Date.now()) } })
+          }
+        >
+          <Label tone="accent" size={12} weight="600">
+            {t("home.seeAll")}
+          </Label>
+        </Pressable>
+      </View>
+      {recent?.length === 0 && (
+        <Card>
+          <Label tone="secondary">{t("home.empty")}</Label>
+        </Card>
+      )}
+      <View style={{ gap: 10 }}>
+        {recent?.map((entry) => (
+          <EntryRow key={entry.id} entry={entry} data={data} />
+        ))}
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  toggle: { flexDirection: "row", gap: 2, padding: 3, borderRadius: 999, borderWidth: 1 },
+  toggleItem: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  tile: {
+    width: 56,
+    height: 52,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

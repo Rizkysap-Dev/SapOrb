@@ -11,3 +11,7 @@ All notable changes to SapOrb are documented here. The format follows [Keep a Ch
 - Encrypted local database, ledger model, and shared action runner.
 - Mobile app foundation with the design system, English and Indonesian translations, onboarding, and settings.
 - Continuous integration workflow.
+- Wallet management with balance adjustments and archiving.
+- Income, expense, and transfer entries with editing, search, and filters.
+- Custom categories, monthly budgets, and per-category limits.
+- Spending chart, cash flow forecast, privacy mode, and the Home summary.

@@ -15,4 +15,13 @@ export const migrations: { tag: string; statements: string[] }[] = [
       "CREATE TABLE `profiles` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`name` text NOT NULL,\n\t`avatar_uri` text,\n\t`language` text NOT NULL,\n\t`currency` text NOT NULL,\n\t`time_zone` text NOT NULL,\n\t`theme` text NOT NULL,\n\t`modules` text NOT NULL,\n\t`storage_mode` text NOT NULL,\n\t`assistant_name` text NOT NULL\n);",
     ],
   },
+  {
+    tag: "0001_budgets",
+    statements: [
+      "CREATE TABLE `budgets` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`name` text NOT NULL,\n\t`monthly_limit` integer NOT NULL,\n\t`currency` text NOT NULL,\n\t`active` integer DEFAULT false NOT NULL,\n\t`note` text DEFAULT '' NOT NULL\n);",
+      "CREATE TABLE `category_limits` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`category_id` text NOT NULL,\n\t`monthly_limit` integer NOT NULL,\n\t`currency` text NOT NULL,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action\n);",
+      "CREATE INDEX `category_limits_category_idx` ON `category_limits` (`category_id`);",
+      "CREATE TABLE `device_settings` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text NOT NULL\n);",
+    ],
+  },
 ];

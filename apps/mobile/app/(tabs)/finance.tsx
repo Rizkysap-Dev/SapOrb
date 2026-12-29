@@ -1,17 +1,10 @@
-import { useTranslation } from "react-i18next";
-import { WalletList } from "../../src/features/finance/WalletList";
-import { Label, Screen, Section } from "../../src/ui/components";
+import { useLocalSearchParams } from "expo-router";
+import { FinanceScreen, type FinanceTab } from "../../src/features/finance/FinanceScreen";
+
+const TABS: FinanceTab[] = ["summary", "cashflow", "budgets"];
 
 export default function FinanceRoute() {
-  const { t } = useTranslation();
-  return (
-    <Screen>
-      <Label size={24} weight="700">
-        {t("finance.title")}
-      </Label>
-      <Section title={t("finance.wallets")}>
-        <WalletList />
-      </Section>
-    </Screen>
-  );
+  const { tab, at } = useLocalSearchParams<{ tab?: string; at?: string }>();
+  const initialTab = TABS.find((item) => item === tab);
+  return <FinanceScreen initialTab={initialTab} request={at} />;
 }

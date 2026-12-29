@@ -4,7 +4,9 @@ import {
   type ActionOutput,
   type ActionRunner,
   type AnyAction,
+  getDeviceSetting,
   getProfile,
+  setDeviceSetting,
   updateProfile,
 } from "@saporb/core";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -16,6 +18,7 @@ import {
   saveAiCredentials,
 } from "../data/secrets";
 import { setLanguage } from "../i18n";
+import { deviceDefaults } from "../lib/device";
 
 interface AppState {
   status: "loading" | "ready" | "error";
@@ -23,6 +26,8 @@ interface AppState {
   profile: Profile | null;
   ai: AiCredentials | null;
   revision: number;
+  privacy: boolean;
+  togglePrivacy(): Promise<void>;
   run<A extends AnyAction>(action: A, input: ActionInput<A>): Promise<ActionOutput<A>>;
   updateProfile(changes: ActionInput<typeof updateProfile>): Promise<void>;
   setProfile(profile: Profile): void;
@@ -45,6 +50,7 @@ export function AppProvider({
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ai, setAiState] = useState<AiCredentials | null>(null);
   const [revision, setRevision] = useState(0);
+  const [privacy, setPrivacy] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt triggers a retry.
@@ -54,15 +60,22 @@ export function AppProvider({
     (async () => {
       try {
         const actions = await getActions();
-        const [loaded, credentials] = await Promise.all([
+        const [loaded, credentials, privacyValue] = await Promise.all([
           actions.execute(getProfile, {}),
           loadAiCredentials(),
+          actions.execute(getDeviceSetting, { key: "privacy_mode" }),
         ]);
+        const { timeZone } = deviceDefaults();
+        const current =
+          loaded && loaded.timeZone !== timeZone
+            ? await actions.execute(updateProfile, { timeZone })
+            : loaded;
         if (!active) return;
-        setLanguage(loaded?.language ?? fallbackLanguage);
+        setLanguage(current?.language ?? fallbackLanguage);
         setRunner(actions);
-        setProfile(loaded);
+        setProfile(current);
         setAiState(credentials);
+        setPrivacy(privacyValue === "1");
         setStatus("ready");
       } catch (cause) {
         if (!active) return;
@@ -92,6 +105,18 @@ export function AppProvider({
       profile,
       ai,
       revision,
+      privacy,
+      togglePrivacy: async () => {
+        if (!runner) return;
+        const next = !privacy;
+        setPrivacy(next);
+        try {
+          await runner.execute(setDeviceSetting, { key: "privacy_mode", value: next ? "1" : "0" });
+        } catch (cause) {
+          setPrivacy(!next);
+          throw cause;
+        }
+      },
       run,
       setProfile,
       updateProfile: async (changes) => {
@@ -106,7 +131,7 @@ export function AppProvider({
       },
       retry: () => setAttempt((value) => value + 1),
     }),
-    [status, error, profile, ai, revision, run],
+    [status, error, profile, ai, revision, privacy, runner, run],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

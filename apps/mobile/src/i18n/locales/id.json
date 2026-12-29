@@ -7,12 +7,18 @@
     "retry": "Coba lagi",
     "save": "Simpan",
     "error": "Terjadi kesalahan. Silakan coba lagi.",
-    "comingSoon": "Hadir di pembaruan berikutnya"
+    "comingSoon": "Hadir di pembaruan berikutnya",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "edit": "Ubah"
   },
   "startup": {
     "failed": "SapOrb tidak dapat membuka databasenya."
   },
-  "languages": { "en": "English", "id": "Bahasa Indonesia" },
+  "languages": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
   "modules": {
     "finance": "Keuangan",
     "planning": "Agenda",
@@ -21,7 +27,11 @@
     "notes": "Catatan",
     "news": "Berita"
   },
-  "themes": { "dark": "Gelap", "light": "Terang", "system": "Sistem" },
+  "themes": {
+    "dark": "Gelap",
+    "light": "Terang",
+    "system": "Sistem"
+  },
   "onboarding": {
     "step": "Langkah {{current}} dari {{total}}",
     "welcomeTitle": "Selamat datang di SapOrb",
@@ -61,20 +71,131 @@
     "evening": "Selamat malam",
     "netWorth": "Total kekayaan",
     "liquid": "Kas tersedia",
-    "wallets": "Dompet"
+    "monthFlow": "Arus kas bulan ini",
+    "worthShort": "Kekayaan",
+    "monthShort": "Bulan ini",
+    "in": "Masuk",
+    "out": "Keluar",
+    "other": "Lainnya",
+    "log": "Catat",
+    "seeAll": "Lihat semua",
+    "empty": "Belum ada transaksi. Catat transaksi pertamamu untuk mulai.",
+    "noModules": "Aktifkan Keuangan di Setelan untuk melihat ringkasanmu di sini."
   },
   "finance": {
     "title": "Keuangan",
-    "wallets": "Dompet",
-    "empty": "Belum ada dompet."
+    "empty": "Belum ada dompet.",
+    "tabs": {
+      "summary": "Ringkasan",
+      "cashflow": "Arus kas",
+      "budgets": "Anggaran"
+    },
+    "chart": {
+      "week": "10 hari terakhir",
+      "month": "30 hari terakhir",
+      "year": "10 bulan terakhir"
+    },
+    "period": {
+      "week": "M",
+      "month": "B",
+      "year": "T"
+    },
+    "forecast": {
+      "safe": "Arus kas aman",
+      "caution": "Pengeluaran cukup tinggi",
+      "critical": "Kas mulai menipis"
+    },
+    "forecastBody": {
+      "safe": "Pengeluaranmu masih dalam batas wajar.",
+      "caution": "Pertimbangkan menahan belanja yang tidak mendesak.",
+      "critical": "Dengan laju ini, kasmu mungkin tidak cukup sampai akhir bulan."
+    },
+    "uncategorized": "Tanpa kategori",
+    "conflict": "Perubahan ini bertentangan dengan data saat ini. Periksa apakah dompet diarsipkan atau masih memiliki saldo.",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "deleteEntryTitle": "Hapus transaksi?",
+    "deleteEntryBody": "Saldo dompet yang terkait akan diperbarui.",
+    "logTransaction": "Catat transaksi",
+    "editTransaction": "Ubah transaksi",
+    "addWallet": "Tambah dompet",
+    "editWallet": "Dompet",
+    "wallet": "Dompet",
+    "selectWallet": "Pilih dompet",
+    "balance": "Saldo",
+    "destination": "Tujuan",
+    "amount": "Nominal",
+    "hideDetails": "Sembunyikan detail",
+    "showDetails": "Detail & tanggal",
+    "note": "Catatan",
+    "notePlaceholder": "Tambah catatan (opsional)",
+    "source": "Sumber",
+    "merchant": "Toko atau tempat",
+    "category": "Kategori",
+    "lowBalanceTitle": "Saldo tidak cukup",
+    "lowBalanceBody": "Jumlah ini melebihi saldo di {{name}}. Tetap simpan?",
+    "walletName": "Nama dompet",
+    "walletType": "Jenis",
+    "actualBalance": "Saldo sebenarnya",
+    "openingBalance": "Saldo awal",
+    "positive": "Positif",
+    "negative": "Negatif",
+    "adjustmentHint": "Koreksi sebesar {{amount}} akan dicatat.",
+    "archiveWallet": "Arsipkan dompet",
+    "archive": "Arsipkan",
+    "archiveBlocked": "Pindahkan atau kosongkan saldo dompet ini sebelum mengarsipkannya.",
+    "archiveBody": "{{name}} akan disembunyikan. Riwayatnya tetap tersimpan dan bisa dipulihkan nanti.",
+    "archived": "Dompet diarsipkan",
+    "restoreWallet": "Pulihkan {{name}}",
+    "recent": "Transaksi terbaru",
+    "deleteBudget": "Hapus anggaran?",
+    "editBudget": "Ubah anggaran",
+    "newBudget": "Anggaran baru",
+    "budgetName": "Nama",
+    "budgetPlaceholder": "mis. Biaya bulanan",
+    "monthlyLimit": "Batas bulanan",
+    "categoryLimits": "Batas per kategori",
+    "limitsHint": "Kosongkan kolom untuk menghapus batasnya.",
+    "categories": "Kategori",
+    "newCategory": "Nama kategori baru",
+    "addCategory": "Tambah kategori",
+    "deleteCategory": "Hapus kategori?",
+    "forecastTitle": "PREDIKSI ARUS KAS",
+    "forecastEmpty": "Catat beberapa pengeluaran untuk melihat prediksi.",
+    "dailyBurn": "Pengeluaran harian",
+    "projected": "Perkiraan akhir bulan",
+    "days_one": "{{count}} hari",
+    "days_other": "{{count}} hari",
+    "runway": "Ketahanan {{days}}",
+    "showBalances": "Tampilkan saldo",
+    "hideBalances": "Sembunyikan saldo",
+    "search": "Cari transaksi",
+    "all": "Semua",
+    "noEntries": "Tidak ada transaksi",
+    "loadMore": "Muat lebih banyak",
+    "spent": "Terpakai",
+    "remaining": "Sisa",
+    "overBudget": "Melebihi batas",
+    "noBudget": "Belum ada anggaran",
+    "noBudgetBody": "Tetapkan batas pengeluaran bulanan untuk memantau progresmu.",
+    "noLimits": "Belum ada batas kategori",
+    "noLimitsBody": "Atur batas pengeluaran untuk tiap kategori.",
+    "spendingByCategory": "Pengeluaran bulan ini"
   },
-  "walletTypes": { "cash": "Tunai", "bank": "Bank", "e_wallet": "E-wallet", "credit_card": "Kartu kredit" },
+  "walletTypes": {
+    "cash": "Tunai",
+    "bank": "Bank",
+    "e_wallet": "E-wallet",
+    "credit_card": "Kartu kredit"
+  },
   "assistant": {
     "title": "{{name}}",
     "ready": "Kunci {{provider}} tersimpan di perangkat ini.",
     "missing": "Tambahkan kunci AI di Setelan untuk menghubungkan {{name}}."
   },
-  "growth": { "title": "Tumbuh" },
+  "growth": {
+    "title": "Tumbuh"
+  },
   "settings": {
     "title": "Setelan",
     "profile": "Profil",
@@ -104,5 +225,11 @@
     "freelance": "Freelance",
     "gifts": "Hadiah",
     "other_income": "Pemasukan lain"
+  },
+  "entryKinds": {
+    "expense": "Pengeluaran",
+    "income": "Pemasukan",
+    "transfer": "Transfer",
+    "adjustment": "Koreksi"
   }
 }

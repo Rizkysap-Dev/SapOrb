@@ -51,3 +51,19 @@ export const categorySchema = syncFieldsSchema.extend({
   icon: z.string().max(40),
 });
 export type Category = z.infer<typeof categorySchema>;
+
+export const budgetSchema = syncFieldsSchema.extend({
+  name: z.string().trim().min(1).max(60),
+  monthlyLimit: minorAmountSchema.positive(),
+  currency: currencySchema,
+  active: z.boolean(),
+  note: z.string().max(500),
+});
+export type Budget = z.infer<typeof budgetSchema>;
+
+export const categoryLimitSchema = syncFieldsSchema.extend({
+  categoryId: idSchema,
+  monthlyLimit: minorAmountSchema.positive(),
+  currency: currencySchema,
+});
+export type CategoryLimit = z.infer<typeof categoryLimitSchema>;
