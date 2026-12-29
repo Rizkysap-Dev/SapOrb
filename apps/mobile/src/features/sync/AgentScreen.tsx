@@ -1,16 +1,17 @@
-import { type Agent, PERMISSION_LEVELS, type PermissionLevel } from "@saporb/contracts";
+import { type Agent, PERMISSION_LEVELS, type Permissions } from "@saporb/contracts";
 import type { SyncApi } from "@saporb/core";
 import { router } from "expo-router";
 import { ShieldCheck, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Platform } from "react-native";
+import { useProfile } from "../../state/AppProvider";
 import { useSync } from "../../state/SyncProvider";
 import { useTheme } from "../../theme/ThemeProvider";
 import { Card, Field, Label, Section } from "../../ui/components";
 import { FormScreen, GradientButton, IconButton, Segmented } from "../../ui/controls";
 import { SettingsRow } from "../settings/SettingsRow";
-import { claudeCommand, mcpConfig } from "./helpers";
+import { AGENT_MODULES, claudeCommand, mcpConfig } from "./helpers";
 import { useSyncError } from "./PairingFlow";
 import { CopyButton } from "./SyncScreen";
 
@@ -47,7 +48,14 @@ function AgentForm({ api, url, agent }: { api: SyncApi; url: string; agent: Agen
   const { colors } = useTheme();
   const describe = useSyncError();
   const [name, setName] = useState(agent?.name ?? "");
-  const [level, setLevel] = useState<PermissionLevel>(agent ? (agent.permissions.finance ?? "none") : "read");
+  const profile = useProfile();
+  const modules = AGENT_MODULES.filter(
+    (module) => profile.modules.includes(module) || (agent?.permissions[module] ?? "none") !== "none",
+  );
+  const [permissions, setPermissions] = useState<Permissions>(
+    () => agent?.permissions ?? Object.fromEntries(modules.map((module) => [module, "read"])),
+  );
+  const canWrite = Object.values(permissions).includes("write");
   const [approval, setApproval] = useState(agent?.requireApproval ?? false);
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,8 +77,8 @@ function AgentForm({ api, url, agent }: { api: SyncApi; url: string; agent: Agen
     attempt(async () => {
       const input = {
         name,
-        permissions: { ...agent?.permissions, finance: level },
-        requireApproval: level === "write" && approval,
+        permissions,
+        requireApproval: canWrite && approval,
       };
       if (agent) {
         await api.updateAgent(agent.id, input);
@@ -145,14 +153,16 @@ function AgentForm({ api, url, agent }: { api: SyncApi; url: string; agent: Agen
         accessibilityLabel={t("sync.agentName")}
         maxLength={40}
       />
-      <Section title={t("modules.finance")}>
-        <Segmented
-          value={level}
-          onChange={setLevel}
-          options={PERMISSION_LEVELS.map((value) => ({ value, label: t(`sync.levels.${value}`) }))}
-        />
-      </Section>
-      {level === "write" && (
+      {modules.map((module) => (
+        <Section key={module} title={t(`modules.${module}`)}>
+          <Segmented
+            value={permissions[module] ?? "none"}
+            onChange={(level) => setPermissions({ ...permissions, [module]: level })}
+            options={PERMISSION_LEVELS.map((value) => ({ value, label: t(`sync.levels.${value}`) }))}
+          />
+        </Section>
+      ))}
+      {canWrite && (
         <Card>
           <SettingsRow
             icon={ShieldCheck}

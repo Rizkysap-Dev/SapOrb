@@ -1,11 +1,34 @@
-import type { EntityRecord, SyncEntity, UndoChange } from "@saporb/contracts";
+import { type EntityRecord, SYNC_ENTITIES, type SyncEntity, type UndoChange } from "@saporb/contracts";
 import { getTableColumns, getTableName, sql } from "drizzle-orm";
 import type { Transaction } from "../db/database";
 import { changeLog } from "../db/schema";
 import { entityTables, isSyncEntity, parseEntity, readEntity, writeEntity } from "../sync/entities";
 import { ActionError, type ActionRunner, type AnyAction, type Caller } from "./registry";
 
-const CAPTURED: SyncEntity[] = ["account", "category", "ledger_entry", "budget", "category_limit"];
+const UNCAPTURED: SyncEntity[] = ["profile", "legacy_import", "chat_session", "chat_message"];
+const CAPTURED = SYNC_ENTITIES.filter((entity) => !UNCAPTURED.includes(entity));
+
+/** Tables whose live rows depend on an entity. */
+export const DEPENDENTS: Partial<Record<SyncEntity, [table: string, column: string][]>> = {
+  account: [
+    ["ledger_entries", "from_account_id"],
+    ["ledger_entries", "to_account_id"],
+  ],
+  category: [
+    ["ledger_entries", "category_id"],
+    ["category_limits", "category_id"],
+  ],
+  subject: [
+    ["learning_modules", "subject_id"],
+    ["notes", "subject_id"],
+    ["focus_sessions", "subject_id"],
+  ],
+  mission: [
+    ["mission_steps", "mission_id"],
+    ["focus_sessions", "mission_id"],
+  ],
+  agenda_item: [["focus_sessions", "agenda_item_id"]],
+};
 
 function fromColumns(entity: SyncEntity, row: Record<string, unknown>): EntityRecord {
   const out: Record<string, unknown> = {};
@@ -93,19 +116,16 @@ export async function executeUndoable(
   return { result, changes };
 }
 
-async function inUse(tx: Transaction, change: UndoChange, changes: UndoChange[]): Promise<boolean> {
-  let rows: [string][] = [];
-  if (change.entity === "account") {
-    rows = await tx.values<[string]>(
-      sql`SELECT id FROM ledger_entries WHERE deleted_at IS NULL AND (from_account_id = ${change.id} OR to_account_id = ${change.id})`,
+/** Whether live records outside these changes depend on a created record. */
+export async function isInUse(tx: Transaction, change: UndoChange, changes: UndoChange[]): Promise<boolean> {
+  if (!isSyncEntity(change.entity)) return false;
+  for (const [table, column] of DEPENDENTS[change.entity] ?? []) {
+    const rows = await tx.values<[string]>(
+      sql`SELECT id FROM ${sql.raw(table)} WHERE deleted_at IS NULL AND ${sql.raw(column)} = ${change.id}`,
     );
-  } else if (change.entity === "category") {
-    rows = await tx.values<[string]>(
-      sql`SELECT id FROM ledger_entries WHERE deleted_at IS NULL AND category_id = ${change.id}
-          UNION ALL SELECT id FROM category_limits WHERE deleted_at IS NULL AND category_id = ${change.id}`,
-    );
+    if (rows.some(([id]) => !changes.some((other) => other.id === id && other.before === null))) return true;
   }
-  return rows.some(([id]) => !changes.some((other) => other.id === id && other.before === null));
+  return false;
 }
 
 /** Restores the records changed by an earlier write. */
@@ -116,7 +136,7 @@ export async function undoChanges(tx: Transaction, changes: UndoChange[], now: n
     if (!current || current.updatedAt !== change.after) {
       throw new ActionError("conflict", "This data changed after the action");
     }
-    if (change.before === null && (await inUse(tx, change, changes))) {
+    if (change.before === null && (await isInUse(tx, change, changes))) {
       throw new ActionError("conflict", "Other data now depends on this change");
     }
     const updatedAt = Math.max(now, current.updatedAt + 1);

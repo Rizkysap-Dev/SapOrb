@@ -59,7 +59,18 @@ export function assistantModules(runner: ActionRunner): AppModule[] {
   return [...scopes];
 }
 
-const CONFIRM = new Set(["finance.adjust_balance", "finance.set_category_limits", "finance.update_entry"]);
+const CONFIRM = new Set([
+  "finance.adjust_balance",
+  "finance.set_category_limits",
+  "finance.update_entry",
+  "planning.plan_week",
+  "planning.replace_templates",
+  "planning.apply_template",
+  "learning.create_learning_plan",
+  "learning.add_modules",
+  "goals.create_mission_plan",
+  "goals.add_mission_steps",
+]);
 
 export function needsConfirmation(
   action: AnyAction,

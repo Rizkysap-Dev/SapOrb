@@ -8,6 +8,17 @@ import {
   categorySchema,
   ledgerEntrySchema,
 } from "./finance";
+import {
+  agendaItemSchema,
+  focusSessionSchema,
+  learningModuleSchema,
+  missionSchema,
+  missionStepSchema,
+  noteSchema,
+  subjectSchema,
+  templateActivitySchema,
+  xpEventSchema,
+} from "./growth";
 import { profileSchema } from "./profile";
 
 export const BACKUP_FORMAT = "saporb.backup";
@@ -33,6 +44,15 @@ export const backupDataSchema = z.object({
   legacyImports: z.array(legacyImportSchema).default([]),
   chatSessions: z.array(chatSessionSchema).default([]),
   chatMessages: z.array(chatMessageSchema).default([]),
+  subjects: z.array(subjectSchema).default([]),
+  learningModules: z.array(learningModuleSchema).default([]),
+  missions: z.array(missionSchema).default([]),
+  missionSteps: z.array(missionStepSchema).default([]),
+  agendaItems: z.array(agendaItemSchema).default([]),
+  templateActivities: z.array(templateActivitySchema).default([]),
+  notes: z.array(noteSchema).default([]),
+  focusSessions: z.array(focusSessionSchema).default([]),
+  xpEvents: z.array(xpEventSchema).default([]),
 });
 export type BackupData = z.infer<typeof backupDataSchema>;
 

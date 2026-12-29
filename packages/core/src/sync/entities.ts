@@ -10,14 +10,23 @@ import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Orm, Transaction } from "../db/database";
 import {
   accounts,
+  agendaItems,
   budgets,
   categories,
   categoryLimits,
   chatMessages,
   chatSessions,
+  focusSessions,
+  learningModules,
   ledgerEntries,
   legacyImports,
+  missionSteps,
+  missions,
+  notes,
   profiles,
+  subjects,
+  templateActivities,
+  xpEvents,
 } from "../db/schema";
 import { validateMovement } from "../finance/ledger";
 
@@ -34,6 +43,15 @@ export const entityTables = {
   legacy_import: legacyImports,
   chat_session: chatSessions,
   chat_message: chatMessages,
+  subject: subjects,
+  learning_module: learningModules,
+  mission: missions,
+  mission_step: missionSteps,
+  agenda_item: agendaItems,
+  template_activity: templateActivities,
+  note: notes,
+  focus_session: focusSessions,
+  xp_event: xpEvents,
 } satisfies Record<SyncEntity, SQLiteTable>;
 
 const table = (entity: SyncEntity) => entityTables[entity] as unknown as EntityTable;

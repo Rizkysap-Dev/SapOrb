@@ -1,5 +1,5 @@
 import type { Agent, AgentActivity, SyncDevice } from "@saporb/contracts";
-import { encodePairing, type SyncApi } from "@saporb/core";
+import { encodePairing, listGrowthNames, type SyncApi } from "@saporb/core";
 import { setStringAsync } from "expo-clipboard";
 import { router, useFocusEffect } from "expo-router";
 import { Bot, Copy, Plus, RefreshCw, Smartphone, Unplug } from "lucide-react-native";
@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, Pressable, View } from "react-native";
 import { localeFor } from "../../i18n";
 import en from "../../i18n/locales/en.json";
-import { useProfile } from "../../state/AppProvider";
+import { useProfile, useQuery } from "../../state/AppProvider";
 import { useSync } from "../../state/SyncProvider";
 import { useTheme } from "../../theme/ThemeProvider";
 import { Button, Card, Label, Section, tap } from "../../ui/components";
@@ -16,7 +16,7 @@ import { FormScreen, IconButton } from "../../ui/controls";
 import { useMoney } from "../../ui/Money";
 import { type FinanceData, useCategoryName, useFinanceData } from "../finance/hooks";
 import { SettingsRow } from "../settings/SettingsRow";
-import { actionLabel, describeActivity } from "./helpers";
+import { AGENT_MODULES, actionLabel, activityIds, describeActivity } from "./helpers";
 import { PairingFlow, useSyncError } from "./PairingFlow";
 
 type ActionKey = keyof typeof en.sync.actions;
@@ -206,7 +206,10 @@ function Connected({ api }: { api: SyncApi }) {
                 icon={Bot}
                 title={agent.name}
                 detail={[
-                  t(`sync.levels.${agent.permissions.finance ?? "none"}`),
+                  ...AGENT_MODULES.filter((module) => (agent.permissions[module] ?? "none") !== "none").map(
+                    (module) =>
+                      `${t(`modules.${module}`)}: ${t(`sync.levels.${agent.permissions[module] ?? "none"}`)}`,
+                  ),
                   agent.requireApproval ? t("sync.needsApproval") : null,
                 ]
                   .filter(Boolean)
@@ -314,13 +317,14 @@ function ActivityCard({
   const money = useMoney();
   const categoryName = useCategoryName();
   const [busy, setBusy] = useState(false);
+  const names = useQuery(listGrowthNames, { ids: activityIds(item) });
   const summary = describeActivity(
     item,
     (id) => {
       const account = data.accountById.get(id);
       if (account) return account.name;
       const category = data.categoryById.get(id);
-      return category ? categoryName(category) : undefined;
+      return category ? categoryName(category) : names?.[id];
     },
     money.masked,
   );

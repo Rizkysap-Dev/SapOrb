@@ -7,6 +7,7 @@ import {
   getDeviceSetting,
   getProfile,
   type LockConfig,
+  migrateLegacyGrowth,
   setDeviceSetting,
   updateProfile,
 } from "@saporb/core";
@@ -85,6 +86,7 @@ export function AppProvider({
           loaded && loaded.timeZone !== timeZone
             ? await actions.execute(updateProfile, { timeZone })
             : loaded;
+        if (current) await actions.execute(migrateLegacyGrowth, {}).catch(console.error);
         if (!active) return;
         setLanguage(current?.language ?? fallbackLanguage);
         setRunner(actions);
@@ -140,6 +142,7 @@ export function AppProvider({
       replaceProfile: async (next) => {
         const { timeZone } = deviceDefaults();
         const current = next.timeZone === timeZone ? next : await run(updateProfile, { timeZone });
+        await run(migrateLegacyGrowth, {}).catch(console.error);
         setLanguage(current.language);
         setProfile(current);
         setGeneration((value) => value + 1);

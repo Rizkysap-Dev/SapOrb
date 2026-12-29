@@ -205,7 +205,12 @@ describe("prototype import", () => {
     const app = await createTestApp();
     const file = inspectBackup(JSON.stringify(prototype));
     if (file.kind !== "prototype") throw new Error("Expected a prototype backup");
-    expect(summarizePrototype(file.backup)).toMatchObject({ accounts: 6, entries: 12, preserved: 1 });
+    expect(summarizePrototype(file.backup)).toMatchObject({
+      accounts: 6,
+      entries: 12,
+      growth: 1,
+      preserved: 0,
+    });
 
     const result = await app.runner.execute(importPrototype, {
       backup: file.backup,

@@ -24,3 +24,11 @@ All notable changes to SapOrb are documented here. The format follows [Keep a Ch
 - In-app assistant with streaming chat, chat history, and receipt scanning.
 - Support for Gemini, OpenAI, Claude, OpenRouter, and OpenAI-compatible providers.
 - Assistant actions with module permissions, confirmation, and undo.
+- Daily agenda with a weekly template.
+- Learning subjects with modules and long-term missions with steps.
+- Markdown notes with tags, pinning, search, and links to learning subjects.
+- Focus timer with breaks, completion alerts, and sessions linked to subjects or missions.
+- XP, levels, and streaks.
+- AI planners for schedules, learning plans, and missions, plus AI tools for notes.
+- Daily briefing, search across modules, and growth summaries on Home.
+- Growth actions for the assistant and MCP agents.

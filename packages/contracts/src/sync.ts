@@ -9,6 +9,17 @@ import {
   categorySchema,
   ledgerEntrySchema,
 } from "./finance";
+import {
+  agendaItemSchema,
+  focusSessionSchema,
+  learningModuleSchema,
+  missionSchema,
+  missionStepSchema,
+  noteSchema,
+  subjectSchema,
+  templateActivitySchema,
+  xpEventSchema,
+} from "./growth";
 import { moduleSchema, profileSchema } from "./profile";
 
 export const SYNC_PROTOCOL = 1;
@@ -24,6 +35,15 @@ export const SYNC_ENTITIES = [
   "legacy_import",
   "chat_session",
   "chat_message",
+  "subject",
+  "learning_module",
+  "mission",
+  "mission_step",
+  "agenda_item",
+  "template_activity",
+  "note",
+  "focus_session",
+  "xp_event",
 ] as const;
 export const syncEntitySchema = z.enum(SYNC_ENTITIES);
 export type SyncEntity = z.infer<typeof syncEntitySchema>;
@@ -38,6 +58,15 @@ export const entitySchemas = {
   legacy_import: legacyImportSchema,
   chat_session: chatSessionSchema,
   chat_message: chatMessageSchema,
+  subject: subjectSchema,
+  learning_module: learningModuleSchema,
+  mission: missionSchema,
+  mission_step: missionStepSchema,
+  agenda_item: agendaItemSchema,
+  template_activity: templateActivitySchema,
+  note: noteSchema,
+  focus_session: focusSessionSchema,
+  xp_event: xpEventSchema,
 } satisfies Record<SyncEntity, z.ZodType>;
 
 export type EntityRecord<E extends SyncEntity = SyncEntity> = z.infer<(typeof entitySchemas)[E]>;

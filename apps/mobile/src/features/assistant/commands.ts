@@ -3,9 +3,21 @@ export const COMMANDS = [
   { id: "budget", slug: "/budget", module: "finance" },
   { id: "week", slug: "/week", module: "finance" },
   { id: "save", slug: "/save", module: "finance" },
+  { id: "today", slug: "/today", module: "planning" },
+  { id: "learn", slug: "/learn", module: "learning" },
+  { id: "goals", slug: "/goals", module: "goals" },
+  { id: "notes", slug: "/notes", module: "notes" },
 ] as const;
 
 export type Command = (typeof COMMANDS)[number];
+
+/** Picks up to four starter commands, one per module first. */
+export function starterCommands(commands: readonly Command[]): Command[] {
+  const first = commands.filter(
+    (command, index) => commands.findIndex((c) => c.module === command.module) === index,
+  );
+  return [...first, ...commands.filter((command) => !first.includes(command))].slice(0, 4);
+}
 
 export function matchCommands(input: string, commands: readonly Command[]): Command[] {
   if (!input.startsWith("/") || input.includes(" ")) return [];

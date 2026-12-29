@@ -3,7 +3,13 @@ import { z } from "zod";
 import { deviceSettings } from "../db/schema";
 import { defineRead, defineWrite } from "./registry";
 
-const keySchema = z.enum(["privacy_mode", "last_backup_at"]);
+const keySchema = z.enum([
+  "privacy_mode",
+  "last_backup_at",
+  "focus_timer",
+  "focus_durations",
+  "daily_briefing",
+]);
 
 export const getDeviceSetting = defineRead({
   name: "device.get_setting",
@@ -22,7 +28,7 @@ export const setDeviceSetting = defineWrite({
   description: "Store a device-only setting.",
   scope: "profile",
   localOnly: true,
-  input: z.object({ key: keySchema, value: z.string().max(1000) }),
+  input: z.object({ key: keySchema, value: z.string().max(4000) }),
   run: async (ctx, input) => {
     await ctx.tx
       .insert(deviceSettings)
