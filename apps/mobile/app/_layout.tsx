@@ -62,6 +62,11 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bgApp } }}>
         <Stack.Protected guard={profile !== null} redirectTo="onboarding">
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="transaction" options={{ presentation: "modal" }} />
+          <Stack.Screen name="wallet" options={{ presentation: "modal" }} />
+          <Stack.Screen name="budget" options={{ presentation: "modal" }} />
+          <Stack.Screen name="limits" options={{ presentation: "modal" }} />
+          <Stack.Screen name="categories" options={{ presentation: "modal" }} />
         </Stack.Protected>
         <Stack.Protected guard={profile === null} redirectTo="(tabs)">
           <Stack.Screen name="onboarding" />

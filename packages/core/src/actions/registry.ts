@@ -27,6 +27,8 @@ interface ActionBase<I extends z.ZodType> {
   description: string;
   scope: ActionScope;
   input: I;
+  /** Only available to the app on this device. */
+  localOnly?: boolean;
 }
 
 export interface ReadAction<I extends z.ZodType = z.ZodType, O = unknown> extends ActionBase<I> {
@@ -102,7 +104,7 @@ export class ActionRunner {
     options: ExecuteOptions = {},
   ): Promise<ActionOutput<A>> {
     const caller = options.caller ?? { actor: "user" };
-    if (caller.can && !caller.can(action.scope, action.access)) {
+    if (caller.can && (action.localOnly || !caller.can(action.scope, action.access))) {
       throw new ActionError("forbidden", `${caller.actor} may not run ${action.name}`);
     }
     const parsed = action.input.safeParse(input);

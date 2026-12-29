@@ -7,12 +7,18 @@
     "retry": "Try again",
     "save": "Save",
     "error": "Something went wrong. Please try again.",
-    "comingSoon": "Coming in a later update"
+    "comingSoon": "Coming in a later update",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit"
   },
   "startup": {
     "failed": "SapOrb could not open its database."
   },
-  "languages": { "en": "English", "id": "Bahasa Indonesia" },
+  "languages": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
   "modules": {
     "finance": "Finance",
     "planning": "Planning",
@@ -21,7 +27,11 @@
     "notes": "Notes",
     "news": "News"
   },
-  "themes": { "dark": "Dark", "light": "Light", "system": "System" },
+  "themes": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
+  },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
     "welcomeTitle": "Welcome to SapOrb",
@@ -61,20 +71,131 @@
     "evening": "Good evening",
     "netWorth": "Net worth",
     "liquid": "Available cash",
-    "wallets": "Wallets"
+    "monthFlow": "This month's cash flow",
+    "worthShort": "Net worth",
+    "monthShort": "This month",
+    "in": "In",
+    "out": "Out",
+    "other": "Other",
+    "log": "Log",
+    "seeAll": "See all",
+    "empty": "No transactions yet. Log your first one to get started.",
+    "noModules": "Turn on Finance in Settings to see your summary here."
   },
   "finance": {
     "title": "Finance",
-    "wallets": "Wallets",
-    "empty": "No wallets yet."
+    "empty": "No wallets yet.",
+    "tabs": {
+      "summary": "Summary",
+      "cashflow": "Cash flow",
+      "budgets": "Budgets"
+    },
+    "chart": {
+      "week": "Last 10 days",
+      "month": "Last 30 days",
+      "year": "Last 10 months"
+    },
+    "period": {
+      "week": "W",
+      "month": "M",
+      "year": "Y"
+    },
+    "forecast": {
+      "safe": "Cash flow is steady",
+      "caution": "Spending is running high",
+      "critical": "Cash is running low"
+    },
+    "forecastBody": {
+      "safe": "Your spending is within a healthy range.",
+      "caution": "Consider holding back on non-essential spending.",
+      "critical": "Your cash may not cover the rest of the month at this pace."
+    },
+    "uncategorized": "Uncategorized",
+    "conflict": "This change conflicts with the current data. Check whether the wallet is archived or still has a balance.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "deleteEntryTitle": "Delete transaction?",
+    "deleteEntryBody": "The balances of the linked wallets will be updated.",
+    "logTransaction": "Log transaction",
+    "editTransaction": "Edit transaction",
+    "addWallet": "Add wallet",
+    "editWallet": "Wallet",
+    "wallet": "Wallet",
+    "selectWallet": "Select wallet",
+    "balance": "Balance",
+    "destination": "Destination",
+    "amount": "Amount",
+    "hideDetails": "Hide details",
+    "showDetails": "Details & date",
+    "note": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "source": "Source",
+    "merchant": "Merchant",
+    "category": "Category",
+    "lowBalanceTitle": "Not enough balance",
+    "lowBalanceBody": "This is more than the balance in {{name}}. Save anyway?",
+    "walletName": "Wallet name",
+    "walletType": "Type",
+    "actualBalance": "Actual balance",
+    "openingBalance": "Opening balance",
+    "positive": "Positive",
+    "negative": "Negative",
+    "adjustmentHint": "An adjustment of {{amount}} will be recorded.",
+    "archiveWallet": "Archive wallet",
+    "archive": "Archive",
+    "archiveBlocked": "Move or clear this wallet's balance before archiving it.",
+    "archiveBody": "{{name}} will be hidden. Its history is kept and you can restore it later.",
+    "archived": "Archived wallets",
+    "restoreWallet": "Restore {{name}}",
+    "recent": "Recent transactions",
+    "deleteBudget": "Delete budget?",
+    "editBudget": "Edit budget",
+    "newBudget": "New budget",
+    "budgetName": "Name",
+    "budgetPlaceholder": "e.g. Monthly living",
+    "monthlyLimit": "Monthly limit",
+    "categoryLimits": "Category limits",
+    "limitsHint": "Leave a field empty to remove its limit.",
+    "categories": "Categories",
+    "newCategory": "New category name",
+    "addCategory": "Add category",
+    "deleteCategory": "Delete category?",
+    "forecastTitle": "CASH FLOW FORECAST",
+    "forecastEmpty": "Record some expenses to see a forecast.",
+    "dailyBurn": "Daily spending",
+    "projected": "Projected month end",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "runway": "Runway {{days}}",
+    "showBalances": "Show balances",
+    "hideBalances": "Hide balances",
+    "search": "Search transactions",
+    "all": "All",
+    "noEntries": "No transactions found",
+    "loadMore": "Load more",
+    "spent": "Spent",
+    "remaining": "Remaining",
+    "overBudget": "Over budget",
+    "noBudget": "No budget yet",
+    "noBudgetBody": "Set a monthly spending limit to track your progress.",
+    "noLimits": "No category limits",
+    "noLimitsBody": "Set spending limits for individual categories.",
+    "spendingByCategory": "Spending this month"
   },
-  "walletTypes": { "cash": "Cash", "bank": "Bank", "e_wallet": "E-wallet", "credit_card": "Credit card" },
+  "walletTypes": {
+    "cash": "Cash",
+    "bank": "Bank",
+    "e_wallet": "E-wallet",
+    "credit_card": "Credit card"
+  },
   "assistant": {
     "title": "{{name}}",
     "ready": "Your {{provider}} key is saved on this device.",
     "missing": "Add an AI key in Settings to connect {{name}}."
   },
-  "growth": { "title": "Growth" },
+  "growth": {
+    "title": "Growth"
+  },
   "settings": {
     "title": "Settings",
     "profile": "Profile",
@@ -104,5 +225,11 @@
     "freelance": "Freelance",
     "gifts": "Gifts",
     "other_income": "Other income"
+  },
+  "entryKinds": {
+    "expense": "Expense",
+    "income": "Income",
+    "transfer": "Transfer",
+    "adjustment": "Adjustment"
   }
 }

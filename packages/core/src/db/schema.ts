@@ -87,3 +87,31 @@ export const actionLog = sqliteTable("action_log", {
   result: text("result", { mode: "json" }).notNull(),
   executedAt: integer("executed_at").notNull(),
 });
+
+export const budgets = sqliteTable("budgets", {
+  ...syncColumns(),
+  name: text("name").notNull(),
+  monthlyLimit: integer("monthly_limit").notNull(),
+  currency: text("currency").notNull(),
+  active: integer("active", { mode: "boolean" }).notNull().default(false),
+  note: text("note").notNull().default(""),
+});
+
+export const categoryLimits = sqliteTable(
+  "category_limits",
+  {
+    ...syncColumns(),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => categories.id),
+    monthlyLimit: integer("monthly_limit").notNull(),
+    currency: text("currency").notNull(),
+  },
+  (table) => [index("category_limits_category_idx").on(table.categoryId)],
+);
+
+/** Device-only preferences that are never synced. */
+export const deviceSettings = sqliteTable("device_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
