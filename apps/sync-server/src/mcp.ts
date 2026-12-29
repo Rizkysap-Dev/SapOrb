@@ -3,12 +3,13 @@ import {
   ActionError,
   type ActionRunner,
   type AnyAction,
+  actionSchema,
+  actionToolName,
   currencyDigits,
   getProfile,
   listAccounts,
   listCategories,
 } from "@saporb/core";
-import { z } from "zod";
 import { type AgentService, callerFor } from "./agents";
 import { json } from "./http";
 
@@ -24,7 +25,7 @@ const INSTRUCTIONS = [
   "Some agents need the user's approval. A pending_approval status means the change has not been applied yet.",
 ].join("\n");
 
-export const toolName = (action: AnyAction) => action.name.replace(/\./g, "_");
+export const toolName = actionToolName;
 
 interface RpcRequest {
   jsonrpc?: string;
@@ -40,30 +41,21 @@ const failure = (id: RpcRequest["id"], code: number, message: string) => ({
   error: { code, message },
 });
 
-const schemas = new Map<string, Record<string, unknown>>();
-
 function inputSchema(action: AnyAction): Record<string, unknown> {
-  let schema = schemas.get(action.name);
-  if (!schema) {
-    const { $schema: _, ...rest } = z.toJSONSchema(action.input, { io: "input", unrepresentable: "any" });
-    schema = rest as Record<string, unknown>;
-    if (action.access === "write") {
-      schema = {
-        ...schema,
-        properties: {
-          ...(schema.properties as object),
-          requestId: {
-            type: "string",
-            minLength: 1,
-            maxLength: 100,
-            description: "Optional unique ID. Repeating a call with the same ID applies it once.",
-          },
-        },
-      };
-    }
-    schemas.set(action.name, schema);
-  }
-  return schema;
+  const schema = actionSchema(action);
+  if (action.access !== "write") return schema;
+  return {
+    ...schema,
+    properties: {
+      ...(schema.properties as object),
+      requestId: {
+        type: "string",
+        minLength: 1,
+        maxLength: 100,
+        description: "Optional unique ID. Repeating a call with the same ID applies it once.",
+      },
+    },
+  };
 }
 
 function toolResult(value: unknown, isError = false) {

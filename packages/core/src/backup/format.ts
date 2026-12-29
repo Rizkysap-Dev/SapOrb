@@ -44,6 +44,11 @@ export function validateBackupData(data: BackupData): void {
   index(data.budgets, "budget");
   index(data.categoryLimits, "category limit");
   index(data.legacyImports, "legacy import");
+  const sessions = index(data.chatSessions, "chat");
+  index(data.chatMessages, "message");
+  for (const message of data.chatMessages) {
+    if (!sessions.has(message.sessionId)) fail(`Message ${message.id} refers to a missing chat`);
+  }
 
   for (const entry of data.ledgerEntries) {
     const problem = validateMovement(entry.kind, entry.fromAccountId, entry.toAccountId);

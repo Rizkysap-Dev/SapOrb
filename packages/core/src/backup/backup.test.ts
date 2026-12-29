@@ -12,7 +12,10 @@ import {
   importPrototype,
   listAccounts,
   listBudgets,
+  listChatMessages,
+  listChats,
   listEntries,
+  migrateLegacyChats,
   recordEntry,
   restoreBackup,
 } from "../actions";
@@ -235,5 +238,32 @@ describe("prototype import", () => {
     const backup = await app.runner.execute(exportBackup, {});
     expect(backup.data.legacyImports.map((item) => item.section)).toContain("notes");
     expect(inspectBackup(serializeBackup(backup)).kind).toBe("backup");
+  });
+
+  test("moves prototype chats into chat history", async () => {
+    const app = await createTestApp();
+    await app.runner.execute(importPrototype, {
+      backup: {
+        ...prototype,
+        chatSessions: [
+          {
+            title: "Plans",
+            isPinned: true,
+            createdAt: "2026-03-01T00:00:00Z",
+            updatedAt: "2026-03-01T00:01:00Z",
+            messages: [
+              { content: "Hi", isUser: true, timestamp: "2026-03-01T00:00:00Z" },
+              { content: "Hello", isUser: false, timestamp: "2026-03-01T00:00:00Z", modelUsed: "gemini" },
+            ],
+          },
+        ],
+      },
+      profile: { ...profile, currency: "IDR" },
+    });
+    const [chat] = await app.runner.execute(listChats, {});
+    expect(chat).toMatchObject({ title: "Plans", pinned: true });
+    const messages = await app.runner.execute(listChatMessages, { sessionId: chat?.id as string });
+    expect(messages.map((message) => message.role)).toEqual(["user", "assistant"]);
+    expect(await app.runner.execute(migrateLegacyChats, {})).toEqual({ imported: 0 });
   });
 });

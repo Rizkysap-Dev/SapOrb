@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { chatMessageSchema, chatSessionSchema } from "./assistant";
 import { legacyImportSchema } from "./backup";
-import { idSchema, timestampSchema } from "./common";
+import { idSchema, permissionLevelSchema, timestampSchema } from "./common";
 import {
   accountSchema,
   budgetSchema,
@@ -21,6 +22,8 @@ export const SYNC_ENTITIES = [
   "budget",
   "category_limit",
   "legacy_import",
+  "chat_session",
+  "chat_message",
 ] as const;
 export const syncEntitySchema = z.enum(SYNC_ENTITIES);
 export type SyncEntity = z.infer<typeof syncEntitySchema>;
@@ -33,6 +36,8 @@ export const entitySchemas = {
   budget: budgetSchema,
   category_limit: categoryLimitSchema,
   legacy_import: legacyImportSchema,
+  chat_session: chatSessionSchema,
+  chat_message: chatMessageSchema,
 } satisfies Record<SyncEntity, z.ZodType>;
 
 export type EntityRecord<E extends SyncEntity = SyncEntity> = z.infer<(typeof entitySchemas)[E]>;
@@ -102,10 +107,6 @@ export const pairRequestSchema = z.object({
 });
 
 export const pairResponseSchema = z.object({ deviceId: idSchema, token: z.string().min(32) });
-
-export const PERMISSION_LEVELS = ["none", "read", "write"] as const;
-export const permissionLevelSchema = z.enum(PERMISSION_LEVELS);
-export type PermissionLevel = z.infer<typeof permissionLevelSchema>;
 
 export const permissionsSchema = z.partialRecord(moduleSchema, permissionLevelSchema);
 export type Permissions = z.infer<typeof permissionsSchema>;

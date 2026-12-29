@@ -45,6 +45,12 @@ The SapDevNexus importer converts finance records into the ledger. Data for feat
 
 The MCP endpoint at `/mcp` exposes every shared action that is not `localOnly`. Agent tokens carry per-module permissions. Agent writes are recorded with their previous state so they can be undone. See [SYNC.md](SYNC.md) for setup.
 
+## Assistant
+
+`AssistantEngine` in `@saporb/core` runs every chat. It sends the conversation and the allowed shared actions to an `AiClient`, executes the tools the model calls, and streams the reply. Destructive or bulk changes wait for confirmation, and applied changes keep the data needed to undo them.
+
+Each provider adapter in `packages/core/src/ai/providers.ts` implements `AiClient`. Chats are stored in `chat_sessions` and `chat_messages` and are included in backups and sync. Attached images are sent to the provider and are not stored.
+
 ## Migrations
 
 After changing `packages/core/src/db/schema.ts`, run `bun run db:generate` and commit the generated files.

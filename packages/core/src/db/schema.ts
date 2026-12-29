@@ -2,6 +2,8 @@ import {
   ACCOUNT_KINDS,
   type AppModule,
   CATEGORY_KINDS,
+  CHAT_ROLES,
+  type ChatAction,
   ENTRY_KINDS,
   LANGUAGES,
   STORAGE_MODES,
@@ -118,6 +120,28 @@ export const legacyImports = sqliteTable("legacy_imports", {
   accountId: text("account_id").references(() => accounts.id),
   payload: text("payload").notNull(),
 });
+
+export const chatSessions = sqliteTable("chat_sessions", {
+  ...syncColumns(),
+  title: text("title").notNull(),
+  pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
+});
+
+export const chatMessages = sqliteTable(
+  "chat_messages",
+  {
+    ...syncColumns(),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => chatSessions.id),
+    role: text("role", { enum: CHAT_ROLES }).notNull(),
+    content: text("content").notNull(),
+    model: text("model"),
+    actions: text("actions", { mode: "json" }).$type<ChatAction[]>().notNull(),
+    hasImage: integer("has_image", { mode: "boolean" }).notNull().default(false),
+  },
+  (table) => [index("chat_messages_session_idx").on(table.sessionId, table.createdAt)],
+);
 
 /** Device-only preferences that are never synced. */
 export const deviceSettings = sqliteTable("device_settings", {

@@ -13,6 +13,8 @@ import {
   budgets,
   categories,
   categoryLimits,
+  chatMessages,
+  chatSessions,
   ledgerEntries,
   legacyImports,
   profiles,
@@ -30,6 +32,8 @@ export const entityTables = {
   budget: budgets,
   category_limit: categoryLimits,
   legacy_import: legacyImports,
+  chat_session: chatSessions,
+  chat_message: chatMessages,
 } satisfies Record<SyncEntity, SQLiteTable>;
 
 const table = (entity: SyncEntity) => entityTables[entity] as unknown as EntityTable;

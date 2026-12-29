@@ -1,3 +1,4 @@
+import type { AiProviderId } from "@saporb/contracts";
 import * as SecureStore from "expo-secure-store";
 
 export const AI_PROVIDERS = [
@@ -5,13 +6,16 @@ export const AI_PROVIDERS = [
   { id: "openai", label: "OpenAI" },
   { id: "claude", label: "Claude" },
   { id: "openrouter", label: "OpenRouter" },
-] as const;
+  { id: "custom", label: "OpenAI-compatible" },
+] as const satisfies readonly { id: AiProviderId; label: string }[];
 
-export type AiProvider = (typeof AI_PROVIDERS)[number]["id"];
+export type AiProvider = AiProviderId;
 
 export interface AiCredentials {
   provider: AiProvider;
   apiKey: string;
+  baseUrl?: string;
+  model?: string;
 }
 
 const KEY = "saporb.ai-credentials";

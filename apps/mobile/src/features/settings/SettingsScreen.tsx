@@ -1,14 +1,17 @@
 import { LANGUAGES, MODULES, THEMES } from "@saporb/contracts";
 import { type ActionInput, createWallet, listAccounts, type updateProfile } from "@saporb/core";
+import { router } from "expo-router";
+import { Sparkles } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AI_PROVIDERS, type AiProvider, providerLabel } from "../../data/secrets";
+import { providerLabel } from "../../data/secrets";
 import { useApp, useProfile } from "../../state/AppProvider";
-import { Button, Card, Chip, ChipRow, Field, Label, Screen, Section } from "../../ui/components";
+import { Card, Chip, ChipRow, Field, Label, Screen, Section } from "../../ui/components";
 import { BackupSettings } from "../backup/BackupScreens";
 import { toggleModule } from "../onboarding/draft";
 import { SecuritySettings } from "../security/SecuritySettings";
 import { SyncSettings } from "../sync/SyncScreen";
+import { SettingsRow } from "./SettingsRow";
 
 export function SettingsScreen() {
   const { t } = useTranslation();
@@ -16,8 +19,6 @@ export function SettingsScreen() {
   const profile = useProfile();
   const [name, setName] = useState(profile.name);
   const [assistantName, setAssistantName] = useState(profile.assistantName);
-  const [provider, setProvider] = useState<AiProvider>(app.ai?.provider ?? "gemini");
-  const [apiKey, setApiKey] = useState("");
   const [failed, setFailed] = useState(false);
 
   const attempt = async (task: () => Promise<void>) => {
@@ -129,50 +130,18 @@ export function SettingsScreen() {
       <SyncSettings />
 
       <Section title={t("settings.ai")}>
-        {app.ai ? (
-          <Card>
-            <Label weight="600">
-              {providerLabel(app.ai.provider)} • {t("settings.keySaved")}
-            </Label>
-            <Button
-              variant="secondary"
-              title={t("settings.removeKey")}
-              onPress={() => void attempt(() => app.setAi(null))}
-            />
-          </Card>
-        ) : (
-          <>
-            <ChipRow>
-              {AI_PROVIDERS.map((item) => (
-                <Chip
-                  key={item.id}
-                  label={item.label}
-                  selected={provider === item.id}
-                  onPress={() => setProvider(item.id)}
-                />
-              ))}
-            </ChipRow>
-            <Field
-              value={apiKey}
-              onChangeText={setApiKey}
-              placeholder={t("onboarding.apiKeyPlaceholder")}
-              accessibilityLabel={t("onboarding.apiKeyPlaceholder")}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            <Button
-              title={t("common.save")}
-              disabled={!apiKey.trim()}
-              onPress={() =>
-                void attempt(async () => {
-                  await app.setAi({ provider, apiKey: apiKey.trim() });
-                  setApiKey("");
-                })
-              }
-            />
-          </>
-        )}
+        <Card>
+          <SettingsRow
+            icon={Sparkles}
+            title={profile.assistantName}
+            detail={
+              app.ai
+                ? `${providerLabel(app.ai.provider)} • ${app.ai.model ?? t("assistant.chooseModel")}`
+                : t("assistant.notConnected")
+            }
+            onPress={() => router.push("/ai-settings")}
+          />
+        </Card>
       </Section>
     </Screen>
   );

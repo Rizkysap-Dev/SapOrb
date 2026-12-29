@@ -30,4 +30,12 @@ export const migrations: { tag: string; statements: string[] }[] = [
       "CREATE TABLE `legacy_imports` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`source` text NOT NULL,\n\t`section` text NOT NULL,\n\t`account_id` text,\n\t`payload` text NOT NULL,\n\tFOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action\n);",
     ],
   },
+  {
+    tag: "0003_chats",
+    statements: [
+      "CREATE TABLE `chat_messages` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`session_id` text NOT NULL,\n\t`role` text NOT NULL,\n\t`content` text NOT NULL,\n\t`model` text,\n\t`actions` text NOT NULL,\n\t`has_image` integer DEFAULT false NOT NULL,\n\tFOREIGN KEY (`session_id`) REFERENCES `chat_sessions`(`id`) ON UPDATE no action ON DELETE no action\n);",
+      "CREATE INDEX `chat_messages_session_idx` ON `chat_messages` (`session_id`,`created_at`);",
+      "CREATE TABLE `chat_sessions` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`deleted_at` integer,\n\t`title` text NOT NULL,\n\t`pinned` integer DEFAULT false NOT NULL\n);",
+    ],
+  },
 ];

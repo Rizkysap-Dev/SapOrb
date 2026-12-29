@@ -29,9 +29,17 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SapOrb uses the camera to scan pairing codes.",
+          "cameraPermission": "SapOrb uses the camera to scan receipts and pairing codes.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SapOrb uses your photos to scan receipts.",
+          "cameraPermission": "SapOrb uses the camera to scan receipts and pairing codes.",
+          "microphonePermission": false
         }
       ],
       ["expo-local-authentication", { "faceIDPermission": "SapOrb uses Face ID to unlock the app." }],

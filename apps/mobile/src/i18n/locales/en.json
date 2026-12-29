@@ -194,8 +194,84 @@
   },
   "assistant": {
     "title": "{{name}}",
-    "ready": "Your {{provider}} key is saved on this device.",
-    "missing": "Add an AI key in Settings to connect {{name}}."
+    "history": "Chats",
+    "newChat": "New chat",
+    "noHistory": "No chats yet",
+    "pin": "Pin chat",
+    "unpin": "Unpin chat",
+    "deleteChat": "Delete this chat?",
+    "chooseModel": "Choose a model",
+    "notConnected": "Not connected",
+    "more": "More",
+    "connectTitle": "Connect {{name}}",
+    "connectBody": "Add your own AI API key to chat, log transactions, and scan receipts.",
+    "connect": "Connect",
+    "intro": "Ask about your money, log a transaction, or attach a receipt.",
+    "introPlain": "Chat with {{name}} about anything.",
+    "thinking": "{{name}} is thinking…",
+    "placeholder": "Ask {{name}} or type /",
+    "send": "Send",
+    "stop": "Stop",
+    "attach": "Attach photo",
+    "takePhoto": "Take photo",
+    "choosePhoto": "Choose from library",
+    "photo": "Photo",
+    "photoReady": "Photo ready to send",
+    "removePhoto": "Remove photo",
+    "cameraDenied": "Allow camera access in your device settings to take photos.",
+    "receiptPrompt": "Read this receipt and log the expense.",
+    "scanReceipt": "Scan receipt",
+    "message": "Message",
+    "copy": "Copy",
+    "editMessage": "Edit and resend",
+    "confirm": "Confirm",
+    "undoFailed": "Couldn't undo",
+    "undoFailedBody": "This data has changed since then.",
+    "settings": "Assistant settings",
+    "baseUrl": "Server address",
+    "model": "Model",
+    "modelPlaceholder": "Model ID",
+    "loadModels": "Load models",
+    "access": "{{module}} access",
+    "confirmAll": "Confirm every change",
+    "confirmAllBody": "Review each change before it's saved",
+    "instructions": "Custom instructions",
+    "instructionsPlaceholder": "e.g. Keep answers short",
+    "status": {
+      "pending": "Needs review",
+      "applied": "Saved",
+      "cancelled": "Cancelled",
+      "undone": "Undone",
+      "failed": "Failed"
+    },
+    "errors": {
+      "auth": "The API key was rejected.",
+      "rate_limit": "The provider's rate limit was reached. Try again shortly.",
+      "not_found": "That model wasn't found.",
+      "network": "Couldn't reach the AI provider.",
+      "invalid": "The provider rejected the request.",
+      "provider": "The AI provider ran into a problem.",
+      "aborted": "Stopped.",
+      "unknown": "Something went wrong."
+    },
+    "commands": {
+      "audit": {
+        "title": "Cash flow audit",
+        "prompt": "Review my cash flow this month and point out anything I should watch."
+      },
+      "budget": {
+        "title": "Budget check",
+        "prompt": "How am I doing against my budget and category limits this month?"
+      },
+      "week": {
+        "title": "Weekly review",
+        "prompt": "Summarize my spending over the last 7 days."
+      },
+      "save": {
+        "title": "Ways to save",
+        "prompt": "Suggest a few realistic ways I could spend less based on my recent transactions."
+      }
+    }
   },
   "growth": {
     "title": "Growth"

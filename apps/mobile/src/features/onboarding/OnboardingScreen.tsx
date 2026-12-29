@@ -296,7 +296,7 @@ export function OnboardingScreen() {
             <Heading title={t("onboarding.aiTitle")} body={t("onboarding.aiBody")} />
             <Section title={t("onboarding.provider")}>
               <ChipRow>
-                {AI_PROVIDERS.map((item) => (
+                {AI_PROVIDERS.filter((item) => item.id !== "custom").map((item) => (
                   <Chip
                     key={item.id}
                     label={item.label}
