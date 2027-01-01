@@ -63,13 +63,7 @@ export interface AiModel {
 }
 
 export type AiErrorCode =
-  | "auth"
-  | "rate_limit"
-  | "not_found"
-  | "network"
-  | "invalid"
-  | "provider"
-  | "aborted";
+  "auth" | "rate_limit" | "not_found" | "network" | "invalid" | "provider" | "aborted";
 
 export class AiError extends Error {
   constructor(
